@@ -337,32 +337,28 @@ class SaleRegistrationController extends Controller {
     }
     
     public function actionAddVehicleChecklist($id) {
-        $registrationTransaction = $this->loadModel($id);
-        $customer = Customer::model()->findByPk($registrationTransaction->customer_id);
-        $vehicle = Vehicle::model()->findByPk($registrationTransaction->vehicle_id);
-        $warrantyChecklistItems = WarrantyChecklistItem::model()->findAllByAttributes(array('status' => 'Approved'));
-        $isChecked = (isset($_GET['IsChecked'])) ? $_GET['IsChecked'] : '';
-        
-        foreach ($warrantyChecklistItems as $warrantyChecklistItem) {        
-            $registrationWarrantyChecklist = new RegistrationWarrantyChecklist();
-            $registrationWarrantyChecklist->warranty_checklist_item_id = $warrantyChecklistItem->id;
-            $registrationWarrantyChecklist->registration_transaction_id = $id;
-        }
+        $registrationTransaction = $this->instantiate($id, 'create');
+        $customer = Customer::model()->findByPk($registrationTransaction->header->customer_id);
+        $vehicle = Vehicle::model()->findByPk($registrationTransaction->header->vehicle_id);
 
+        $registrationTransaction->addChecklistDetail();
+        
         if (isset($_POST['Cancel'])) {
             $this->redirect(array('view', 'id' => $registrationTransaction->id));
         }
 
         if (isset($_POST['Submit']) && IdempotentManager::check()) {
-            $this->redirect(array('view', 'id' => $registrationTransaction->id));
+            $this->loadState($registrationTransaction);
+
+            if ($registrationTransaction->save(Yii::app()->db)) {
+                $this->redirect(array('view', 'id' => $registrationTransaction->header->id));
+            }
         }
 
         $this->render('addVehicleChecklist', array(
             'registrationTransaction' => $registrationTransaction,
             'vehicle' => $vehicle,
             'customer' => $customer,
-            'warrantyChecklistItems' => $warrantyChecklistItems,
-            'isChecked' => $isChecked,
         ));
     }
     
@@ -1115,10 +1111,10 @@ class SaleRegistrationController extends Controller {
 
     public function instantiate($id, $actionType) {
         if (empty($id)) {
-            $saleRegistration = new SaleRegistration($actionType, new RegistrationTransaction(), array(), array(), array());
+            $saleRegistration = new SaleRegistration($actionType, new RegistrationTransaction(), array(), array(), array(), array());
         } else {
             $registrationTransaction = $this->loadModel($id);
-            $saleRegistration = new SaleRegistration($actionType, $registrationTransaction, $registrationTransaction->registrationServices, $registrationTransaction->registrationProducts, $registrationTransaction->registrationPackages);
+            $saleRegistration = new SaleRegistration($actionType, $registrationTransaction, $registrationTransaction->registrationServices, $registrationTransaction->registrationProducts, $registrationTransaction->registrationPackages, $registrationTransaction->registrationWarrantyChecklists);
         }
         return $saleRegistration;
     }
@@ -1177,6 +1173,23 @@ class SaleRegistrationController extends Controller {
             }
         } else {
             $registrationTransaction->packageDetails = array();
+        }
+
+        if (isset($_POST['RegistrationWarrantyChecklist'])) {
+            foreach ($_POST['RegistrationWarrantyChecklist'] as $i => $item) {
+                if (isset($registrationTransaction->checklistDetails[$i])) {
+                    $registrationTransaction->checklistDetails[$i]->attributes = $item;
+                } else {
+                    $detail = new RegistrationWarrantyChecklist();
+                    $detail->attributes = $item;
+                    $registrationTransaction->checklistDetails[] = $detail;
+                }
+            }
+            if (count($_POST['RegistrationWarrantyChecklist']) < count($registrationTransaction->checklistDetails)) {
+                array_splice($registrationTransaction->checklistDetails, $i + 1);
+            }
+        } else {
+            $registrationTransaction->checklistDetails = array();
         }
     }
 

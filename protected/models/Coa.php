@@ -31,6 +31,7 @@
  * @property string $deleted_datetime
  * @property string $updated_datetime
  * @property string $rejected_datetime
+ * @property integer $is_restricted
  *
  * The followings are the available model relations:
  * @property CashTransaction[] $cashTransactions
@@ -74,7 +75,7 @@ class Coa extends CActiveRecord {
         // will receive user inputs.
         return array(
             array('name, coa_category_id, coa_sub_category_id, user_id', 'required'),
-            array('coa_category_id, coa_sub_category_id, coa_id, is_approved, user_id, user_id_approval, user_id_rejected, user_id_updated, user_id_deleted, is_deleted', 'numerical', 'integerOnly' => true),
+            array('coa_category_id, coa_sub_category_id, coa_id, is_approved, user_id, user_id_approval, user_id_rejected, user_id_updated, user_id_deleted, is_deleted, is_restricted', 'numerical', 'integerOnly' => true),
             array('name', 'length', 'max' => 100),
             array('normal_balance', 'length', 'max' => 10),
             array('code', 'length', 'max' => 15),
@@ -84,7 +85,7 @@ class Coa extends CActiveRecord {
             array('date, time_created, date_approval, time_approval, rejected_datetime, updated_datetime, deleted_datetime', 'safe'),
             // The following rule is used by search().
             // @todo Please remove those attributes that should not be searched.
-            array('id, name, code, coa_category_id, coa_sub_category_id, coa_category_name, coa_sub_category_name, opening_balance, closing_balance, debit, credit, normal_balance, coa_id, cash_transaction, status, date, is_approved, date_approval, user_id, user_id_approval, time_created, time_approval, rejected_datetime, updated_datetime, deleted_datetime, user_id_rejected, user_id_updated, user_id_deleted, is_deleted', 'safe', 'on' => 'search'),
+            array('id, name, code, coa_category_id, coa_sub_category_id, coa_category_name, coa_sub_category_name, opening_balance, closing_balance, debit, credit, normal_balance, coa_id, cash_transaction, status, date, is_approved, date_approval, user_id, user_id_approval, time_created, time_approval, rejected_datetime, updated_datetime, deleted_datetime, user_id_rejected, user_id_updated, user_id_deleted, is_deleted, is_restricted', 'safe', 'on' => 'search'),
         );
     }
 
@@ -160,6 +161,7 @@ class Coa extends CActiveRecord {
         $criteria->compare('t.date_approval', $this->date_approval);
         $criteria->compare('t.user_id', $this->user_id);
         $criteria->compare('t.user_id_approval', $this->user_id_approval);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         $criteria->together = true;
         $criteria->with = array('coaCategory', 'coaSubCategory');
@@ -194,6 +196,7 @@ class Coa extends CActiveRecord {
         $criteria->compare('t.is_approved', 1);
         $criteria->compare('t.date_approval', $this->date_approval);
         $criteria->compare('t.user_id', $this->user_id);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
@@ -223,6 +226,7 @@ class Coa extends CActiveRecord {
         $criteria->compare('credit', $this->credit, true);
         $criteria->compare('t.is_approved', 0);
         $criteria->compare('t.date_approval', $this->date_approval);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         $criteria->together = true;
         $criteria->with = array('coaCategory', 'coaSubCategory');
@@ -257,6 +261,7 @@ class Coa extends CActiveRecord {
         $criteria->compare('credit', $this->credit, true);
         $criteria->compare('t.is_approved', 1);
         $criteria->compare('t.date_approval', $this->date_approval);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         $criteria->together = true;
         $criteria->with = array('coaCategory', 'coaSubCategory');
@@ -311,6 +316,7 @@ class Coa extends CActiveRecord {
         $criteria->compare('closing_balance', $this->closing_balance, true);
         $criteria->compare('debit', $this->debit, true);
         $criteria->compare('credit', $this->credit, true);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,

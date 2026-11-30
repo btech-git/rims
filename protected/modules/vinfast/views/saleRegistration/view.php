@@ -176,11 +176,16 @@ $this->breadcrumbs = array(
 //                            'visible' => Yii::app()->user->checkAccess("bodyRepairCreate") || Yii::app()->user->checkAccess("bodyRepairEdit")
                         )); ?>
                         
-                        <?php echo CHtml::link('<span class="fa fa-plus"></span> Checklist Kendaraan', array("addVehicleChecklist", "id" => $model->id), array(
-                            'class' => 'button success left', 
-                            'style' => 'margin-right:10px',
-//                            'visible' => Yii::app()->user->checkAccess("bodyRepairCreate") || Yii::app()->user->checkAccess("bodyRepairEdit")
+                        <?php $registrationWarrantyChecklist = RegistrationWarrantyChecklist::model()->findByAttributes(array(
+                            'registration_transaction_id' => $model->id, 
                         )); ?>
+                        <?php if (empty($registrationWarrantyChecklist)): ?>
+                            <?php echo CHtml::link('<span class="fa fa-plus"></span> Checklist Kendaraan', array("addVehicleChecklist", "id" => $model->id), array(
+                                'class' => 'button success left', 
+                                'style' => 'margin-right:10px',
+    //                            'visible' => Yii::app()->user->checkAccess("bodyRepairCreate") || Yii::app()->user->checkAccess("bodyRepairEdit")
+                            )); ?>
+                        <?php endif; ?>
                         
                         <?php echo CHtml::link('<span class="fa fa-edit"></span> Posisi Mobil + Service', array("updateVehicleServicePosition", "id" => $model->id), array(
                             'class' => 'button warning left', 
@@ -192,7 +197,7 @@ $this->breadcrumbs = array(
 
                 <br />
                 
-                <div class="row" style="height: 900px">
+                <div class="row" style="height: 1100px">
                     <?php $this->widget('zii.widgets.jui.CJuiTabs', array(
                         'tabs' => array(
                             'Registration' => array(
@@ -216,6 +221,12 @@ $this->breadcrumbs = array(
                             'Downpayment Info' => array(
                                 'id' => 'info3',
                                 'content' => $this->renderPartial('_viewDownpayment', array(
+                                    'model' => $model,
+                                ), true)
+                            ),
+                            'Checklist Data' => array(
+                                'id' => 'info5',
+                                'content' => $this->renderPartial('_viewChecklist', array(
                                     'model' => $model,
                                 ), true)
                             ),

@@ -122,6 +122,7 @@ class CashTransactionController extends Controller {
         $cashTransaction = $this->instantiate(null, 'create');
         
         $cashTransaction->header->payment_type_id = 1;
+        $cashTransaction->header->is_restricted = 0;
         $cashTransaction->header->transaction_date = date('Y-m-d');
         $cashTransaction->header->transaction_time = date('H:i:s');
         $cashTransaction->header->created_datetime = date('Y-m-d H:i:s');
@@ -158,6 +159,7 @@ class CashTransactionController extends Controller {
         $coaDetailCriteria->compare('t.coa_category_id', $coaDetail->coa_category_id);
         $coaDetailCriteria->compare('t.coa_sub_category_id', $coaDetail->coa_sub_category_id);
         $coaDetailCriteria->compare('t.is_approved', 1);
+        $coaDetailCriteria->compare('t.is_restricted', 0);
         $coaDetailCriteria->compare('normal_balance', $coaDetail->normal_balance, true);
         $coaDetailCriteria->order = 'code ASC';
         $coaDetailDataProvider = new CActiveDataProvider('Coa', array(
@@ -230,6 +232,8 @@ class CashTransactionController extends Controller {
         $coaDetailCriteria->compare('t.coa_category_id', $coaDetail->coa_category_id);
         $coaDetailCriteria->compare('t.coa_sub_category_id', $coaDetail->coa_sub_category_id);
         $coaDetailCriteria->compare('normal_balance', $coaDetail->normal_balance, true);
+        $coaDetailCriteria->compare('t.is_approved', 1);
+        $coaDetailCriteria->compare('t.is_restricted', 0);
         $coaDetailCriteria->order = 'code ASC';
         $coaDetailDataProvider = new CActiveDataProvider('Coa', array(
             'criteria' => $coaDetailCriteria,
@@ -277,8 +281,9 @@ class CashTransactionController extends Controller {
         $this->loadModel($id)->delete();
 
         // if AJAX request (triggered by deletion via admin grid view), we should not redirect the browser
-        if (!isset($_GET['ajax']))
+        if (!isset($_GET['ajax'])) {
             $this->redirect(isset($_POST['returnUrl']) ? $_POST['returnUrl'] : array('admin'));
+        }
     }
 
     /**
@@ -318,7 +323,7 @@ class CashTransactionController extends Controller {
         $coaSubCategoryDetailId = (isset($_GET['CoaSubCategoryDetailId'])) ? $_GET['CoaSubCategoryDetailId'] : '';
         
         $cashInTransactionDataProvider = $model->search();
-        $cashInTransactionDataProvider->criteria->addCondition('t.transaction_type = "In"');
+        $cashInTransactionDataProvider->criteria->addCondition('t.transaction_type = "In" AND t.is_restricted = 0');
         if (!empty($coaIdDetail)) {
             $cashInTransactionDataProvider->criteria->addCondition("EXISTS (
                 SELECT cash_transaction_id
@@ -331,7 +336,7 @@ class CashTransactionController extends Controller {
         $cashInTransactionDataProvider->criteria->compare('coa_id', $coaId);
 
         $cashOutTransactionDataProvider = $model->search();
-        $cashOutTransactionDataProvider->criteria->addCondition('t.transaction_type = "Out"');
+        $cashOutTransactionDataProvider->criteria->addCondition('t.transaction_type = "Out" AND t.is_restricted = 0');
         if (!empty($coaIdDetail)) {
             $cashOutTransactionDataProvider->criteria->addCondition("EXISTS (
                 SELECT cash_transaction_id
@@ -358,6 +363,8 @@ class CashTransactionController extends Controller {
         $coaDetailDataProvider->criteria->compare('t.code', $codeDetail, true);
         $coaDetailDataProvider->criteria->compare('t.coa_category_id', $coaCategoryDetailId);
         $coaDetailDataProvider->criteria->compare('t.coa_sub_category_id', $coaSubCategoryDetailId);
+        $coaDetailDataProvider->criteria->compare('t.is_approved', 1);
+        $coaDetailDataProvider->criteria->compare('t.is_restricted', 0);
 
         if (!(Yii::app()->user->checkAccess('director') || Yii::app()->user->branch_id == 6)) {
             $cashInTransactionDataProvider->criteria->addCondition("t.branch_id = :branch_id AND t.user_id NOT IN (SELECT id FROM " . Users::model()->tableName() . " WHERE superuser = 1)");

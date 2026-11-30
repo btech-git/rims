@@ -20,8 +20,8 @@ Yii::app()->clientScript->registerScript('userRoles', "
         checkRoles(8, 9, 40);
         checkRoles(41, 42, 49);
         checkRoles(50, 51, 66);
-        checkRoles(67, 68, 75);
-        checkRoles(76, 77, 83);
+        checkRoles(67, 68, 78);
+        checkRoles(79, 80, 83);
         checkRoles(84, 85, 119);
         checkRoles(120, 121, 141);
         checkRoles(142, 143, 155);
@@ -65,11 +65,11 @@ Yii::app()->clientScript->registerScript('userRoles', "
     });
 	
     $('#" . CHtml::activeId($model, 'roles') . "_67').click(function(){
-        checkRoles(67, 68, 75);
+        checkRoles(67, 68, 78);
     });
 	
     $('#" . CHtml::activeId($model, 'roles') . "_76').click(function(){
-        checkRoles(76, 77, 83);
+        checkRoles(79, 80, 83);
     });
 	
     $('#" . CHtml::activeId($model, 'roles') . "_84').click(function(){

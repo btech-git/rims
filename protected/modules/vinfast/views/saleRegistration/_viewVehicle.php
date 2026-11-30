@@ -160,6 +160,7 @@
         </div>
     </div>
 </fieldset>
+
 <fieldset>
     <legend>Customer</legend>
     <div class="row">

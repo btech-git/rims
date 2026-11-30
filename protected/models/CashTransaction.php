@@ -24,6 +24,7 @@
  * @property integer $is_verified
  * @property integer $user_id_verified
  * @property string $verified_datetime
+ * @property integer $is_restricted
  *
  * The followings are the available model relations:
  * @property Coa $coa
@@ -65,7 +66,7 @@ class CashTransaction extends MonthlyTransactionActiveRecord {
         // will receive user inputs.
         return array(
             array('transaction_number, transaction_date, transaction_time, transaction_type, coa_id, branch_id, user_id, is_verified', 'required'),
-            array('coa_id, branch_id, user_id, user_id_cancelled, user_id_updated, is_verified, user_id_verified', 'numerical', 'integerOnly' => true),
+            array('coa_id, branch_id, user_id, user_id_cancelled, user_id_updated, is_verified, user_id_verified, is_restricted', 'numerical', 'integerOnly' => true),
             array('transaction_number', 'length', 'max' => 50),
             array('transaction_type', 'length', 'max' => 20),
             array('debit_amount, credit_amount', 'length', 'max' => 18),
@@ -74,7 +75,7 @@ class CashTransaction extends MonthlyTransactionActiveRecord {
             array('note, updated_datetime, cancelled_datetime, created_datetime, verified_datetime', 'safe'),
             // The following rule is used by search().
             // @todo Please remove those attributes that should not be searched.
-            array('id, transaction_number, transaction_date, created_datetime, transaction_time, transaction_type, note, coa_id, debit_amount, credit_amount, branch_id, user_id, status, cancelled_datetime, user_id_cancelled, updated_datetime, user_id_updated, is_verified, user_id_verified, verified_datetime', 'safe', 'on' => 'search'),
+            array('id, transaction_number, transaction_date, created_datetime, transaction_time, transaction_type, note, coa_id, debit_amount, credit_amount, branch_id, user_id, status, cancelled_datetime, user_id_cancelled, updated_datetime, user_id_updated, is_verified, user_id_verified, verified_datetime, is_restricted', 'safe', 'on' => 'search'),
         );
     }
 
@@ -135,6 +136,7 @@ class CashTransaction extends MonthlyTransactionActiveRecord {
         $criteria->compare('user_id', $this->user_id);
         $criteria->compare('status', $this->status, true);
         $criteria->compare('note', $this->note, true);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
@@ -162,6 +164,7 @@ class CashTransaction extends MonthlyTransactionActiveRecord {
         $criteria->compare('credit_amount', $this->credit_amount, true);
         $criteria->compare('user_id', $this->user_id);
         $criteria->compare('status', $this->status, true);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
 //        $criteria->addCondition("t.branch_id IN (SELECT branch_id FROM " . UserBranch::model()->tableName() . " WHERE users_id = :userId)");
 //        $criteria->params = array(':userId' => Yii::app()->user->id);
@@ -190,6 +193,7 @@ class CashTransaction extends MonthlyTransactionActiveRecord {
         $criteria->compare('credit_amount', $this->credit_amount, true);
         $criteria->compare('user_id', $this->user_id);
         $criteria->compare('status', $this->status, true);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         $criteria->addCondition("t.status IN ('Approved', 'Verified') AND t.branch_id IN (SELECT branch_id FROM " . UserBranch::model()->tableName() . " WHERE users_id = :userId)");
         $criteria->params = array(':userId' => Yii::app()->user->id);
@@ -283,6 +287,7 @@ class CashTransaction extends MonthlyTransactionActiveRecord {
         $criteria->compare('branch_id', $this->branch_id);
         $criteria->compare('user_id', $this->user_id);
         $criteria->compare('status', 'Approved');
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         $criteria->addCondition("substring(t.transaction_number, 1, (length(t.transaction_number) - 2)) NOT IN (
             SELECT substring(kode_transaksi, 1, (length(kode_transaksi) - 2))  

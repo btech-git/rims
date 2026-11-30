@@ -7,13 +7,15 @@ class SaleRegistration extends CComponent {
     public $serviceDetails;
     public $productDetails;
     public $packageDetails;
+    public $checklistDetails;
 
-    public function __construct($actionType, $header, array $serviceDetails, array $productDetails, array $packageDetails) {
+    public function __construct($actionType, $header, array $serviceDetails, array $productDetails, array $packageDetails, array $checklistDetails) {
         $this->actionType = $actionType;
         $this->header = $header;
         $this->serviceDetails = $serviceDetails;
         $this->productDetails = $productDetails;
         $this->packageDetails = $packageDetails;
+        $this->checklistDetails = $checklistDetails;
     }
 
     public function generateCodeNumber($currentMonth, $currentYear, $branchId) {
@@ -213,6 +215,16 @@ class SaleRegistration extends CComponent {
         array_splice($this->packageDetails, $index, 1);
     }
 
+    public function addChecklistDetail() {
+        $warrantyChecklistItems = WarrantyChecklistItem::model()->findAllByAttributes(array('status' => 'Approved'));
+
+        foreach ($warrantyChecklistItems as $warrantyChecklistItem) {
+            $registrationWarrantyChecklist = new RegistrationWarrantyChecklist();
+            $registrationWarrantyChecklist->warranty_checklist_item_id = $warrantyChecklistItem->id;
+            $this->checklistDetails[] = $registrationWarrantyChecklist;
+        }
+    }
+
     public function save($dbConnection) {
         $dbTransaction = $dbConnection->beginTransaction();
         try {
@@ -332,6 +344,11 @@ class SaleRegistration extends CComponent {
 
             $valid = $productDetail->save(false) && $valid;
             $new_product[] = $productDetail->id;
+        }
+
+        foreach ($this->checklistDetails as $checklistDetail) {
+            $checklistDetail->registration_transaction_id = $this->header->id;
+            $valid = $checklistDetail->save(false) && $valid;
         }
 
         return $valid;

@@ -16,6 +16,7 @@
  * @property string $transaction_type
  * @property string $remark
  * @property integer $is_coa_category
+ * @property integer $is_restricted
  *
  * The followings are the available model relations:
  * @property Coa $coa
@@ -44,7 +45,7 @@ class JurnalUmum extends CActiveRecord {
         // will receive user inputs.
         return array(
             array('kode_transaksi, tanggal_transaksi, coa_id, total, debet_kredit, tanggal_posting, branch_id', 'required'),
-            array('coa_id, branch_id, is_coa_category', 'numerical', 'integerOnly' => true),
+            array('coa_id, branch_id, is_coa_category, is_restricted', 'numerical', 'integerOnly' => true),
             array('kode_transaksi', 'length', 'max' => 30),
             array('remark', 'length', 'max' => 100),
             array('transaction_type', 'length', 'max' => 20),
@@ -53,7 +54,7 @@ class JurnalUmum extends CActiveRecord {
             array('transaction_subject', 'safe'),
             // The following rule is used by search().
             // @todo Please remove those attributes that should not be searched.
-            array('id, kode_transaksi, tanggal_transaksi, coa_id, total, debet_kredit, tanggal_posting, branch_id, tanggal_mulai, tanggal_sampai, transaction_subject, is_coa_category, transaction_type, remark', 'safe', 'on' => 'search'),
+            array('id, kode_transaksi, tanggal_transaksi, coa_id, total, debet_kredit, tanggal_posting, branch_id, tanggal_mulai, tanggal_sampai, transaction_subject, is_coa_category, transaction_type, remark, is_restricted', 'safe', 'on' => 'search'),
         );
     }
 
@@ -112,6 +113,7 @@ class JurnalUmum extends CActiveRecord {
         $criteria->compare('transaction_type', $this->transaction_type);
         $criteria->compare('is_coa_category', $this->is_coa_category);
         $criteria->compare('remark', $this->remark, true);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
@@ -133,6 +135,7 @@ class JurnalUmum extends CActiveRecord {
         $criteria->compare('transaction_subject', $this->transaction_subject, true);
         $criteria->compare('transaction_type', $this->transaction_type);
         $criteria->compare('is_coa_category', $this->is_coa_category);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
@@ -161,6 +164,7 @@ class JurnalUmum extends CActiveRecord {
         $criteria->compare('transaction_type', $this->transaction_type);
         $criteria->compare('is_coa_category', $this->is_coa_category);
         $criteria->compare('remark', $this->remark, true);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
@@ -274,6 +278,7 @@ class JurnalUmum extends CActiveRecord {
         $criteria->compare('transaction_subject', $this->transaction_subject, true);
         $criteria->compare('transaction_type', $this->transaction_type);
         $criteria->compare('is_coa_category', $this->is_coa_category);
+        $criteria->compare('t.is_restricted', $this->is_restricted);
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,

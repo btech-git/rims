@@ -119,6 +119,7 @@ class AdminController extends Controller {
         $model->created_datetime = date('Y-m-d H:i:s');
         $model->create_at = date('Y-m-d H:i:s');
         $model->lastvisit_at = date('Y-m-d H:i:s');
+        $model->is_main_access = true;
         $employees = Employee::model()->findAll(array('condition' => 'status = "Active"', 'order' => 't.name'));
         $emptyBranchErrorMessage = '';
         

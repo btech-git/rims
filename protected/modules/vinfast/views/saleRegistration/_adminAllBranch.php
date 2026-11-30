@@ -31,7 +31,10 @@
         <tbody>
             <?php $runningNumber = 1; ?>
             <?php foreach ($dataProvider->data as $activeRegistrationItem): ?>
-                <?php $invoiceHeader = InvoiceHeader::model()->findByAttributes(array('registration_transaction_id' => $activeRegistrationItem->id)); ?>
+                <?php $invoiceHeader = InvoiceHeader::model()->findByAttributes(array(
+                    'registration_transaction_id' => $activeRegistrationItem->id,
+                    'user_id_cancelled' => null,
+                )); ?>
                 <?php $backgroundColor = ''; ?>
                 <?php if (!empty($invoiceHeader) && $invoiceHeader->payment_left > 0): ?>
                     <?php $backgroundColor = 'yellow'; ?>

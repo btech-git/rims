@@ -125,6 +125,7 @@
  * @property RegistrationRealizationProcess[] $registrationRealizationProcesses
  * @property RegistrationService[] $registrationServices
  * @property RegistrationServiceManagement[] $registrationServiceManagements
+ * @property RegistrationWarrantyChecklist[] $registrationWarrantyChecklists
  * @property Users $userIdCreatedDownpayment
  * @property Employee $employeeIdMechanicHelper1
  * @property Employee $employeeIdMechanicHelper2
@@ -233,6 +234,7 @@ class RegistrationTransaction extends MonthlyTransactionActiveRecord {
             'registrationRealizationProcesses' => array(self::HAS_MANY, 'RegistrationRealizationProcess', 'registration_transaction_id'),
             'registrationServices' => array(self::HAS_MANY, 'RegistrationService', 'registration_transaction_id'),
             'registrationServiceManagements' => array(self::HAS_MANY, 'RegistrationServiceManagement', 'registration_transaction_id'),
+            'registrationWarrantyChecklists' => array(self::HAS_MANY, 'RegistrationWarrantyChecklist', 'registration_transaction_id'),
             'userIdCreatedDownpayment' => array(self::BELONGS_TO, 'Users', 'user_id_created_downpayment'),
             'employeeIdMechanicHelper1' => array(self::BELONGS_TO, 'Employee', 'employee_id_mechanic_helper_1'),
             'employeeIdMechanicHelper2' => array(self::BELONGS_TO, 'Employee', 'employee_id_mechanic_helper_2'),
@@ -758,7 +760,7 @@ class RegistrationTransaction extends MonthlyTransactionActiveRecord {
             if ($invoice->status !== 'CANCELLED!!!') {
                 $invoiceNumber = $invoice->invoice_number;
             } else {
-                $invoiceNumber = 'CANCELLED!!!';
+                $invoiceNumber = '';
             }
         }
         return $invoiceNumber;
