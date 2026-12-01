@@ -81,7 +81,7 @@ $this->breadcrumbs = array(
                                 )); ?>
                             <?php endif; ?>
 
-                            <?php /*if (empty($invoices) && !($model->status == 'Approved' || $model->status == 'Finished')): ?>
+                            <?php if (empty($invoices) && !($model->status == 'Approved' || $model->status == 'Finished')): ?>
                                 <?php if (!empty($model->registrationServices) && (!empty($model->registrationProducts) && $model->getTotalQuantityMovementLeft() == 0)): ?>
                                     <?php echo CHtml::link('<span class="fa fa-plus"></span> Generate Invoice', array("/transaction/invoiceHeader/create", "registrationId" => $model->id), array(
                                         'class' => 'button success left', 
@@ -101,7 +101,7 @@ $this->breadcrumbs = array(
 //                                        'visible' => Yii::app()->user->checkAccess("generalRepairCreate") || Yii::app()->user->checkAccess("generalRepairEdit")
                                     )); ?>
                                 <?php endif; ?>
-                            <?php endif;*/ ?>
+                            <?php endif; ?>
 
                             <?php if (empty($invoices) && !empty($model->insurance_company_id)): ?>
                                 <?php echo CHtml::link('<span class="fa fa-plus"></span> Generate Invoice OR', array("/accounting/saleInvoiceInsuranceOwnRisk/create", "registrationId" => $model->id), array(
