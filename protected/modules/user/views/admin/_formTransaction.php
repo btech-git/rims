@@ -259,32 +259,10 @@
                 )); ?>
             </td>
             <td style="text-align: center">
+                <?php //echo $counter; ?>
                 <?php echo CHtml::checkBox("User[roles][paymentOutApproval]", CHtml::resolveValue($model, "roles[paymentOutApproval]"), array(
                     'id' => 'User_roles_' . $counter++, 
                     'value' => 'paymentOutApproval'
-                )); ?>
-            </td>
-        </tr>
-        <tr>
-            <td>10. Transaksi Jurnal Umum</td>
-            <td style="text-align: center">
-                <?php echo CHtml::checkBox("User[roles][adjustmentJournalCreate]", CHtml::resolveValue($model, "roles[adjustmentJournalCreate]"), array(
-                    'id' => 'User_roles_' . $counter++, 
-                    'value' => 'adjustmentJournalCreate'
-                )); ?>
-            </td>
-            <td>&nbsp;</td>
-            <td style="text-align: center">
-                <?php echo CHtml::checkBox("User[roles][adjustmentJournalView]", CHtml::resolveValue($model, "roles[adjustmentJournalView]"), array(
-                    'id' => 'User_roles_' . $counter++, 
-                    'value' => 'adjustmentJournalView'
-                )); ?>
-            </td>
-            <td style="text-align: center">
-                <?php //echo $counter; ?>
-                <?php echo CHtml::checkBox("User[roles][adjustmentJournalApproval]", CHtml::resolveValue($model, "roles[adjustmentJournalApproval]"), array(
-                    'id' => 'User_roles_' . $counter++, 
-                    'value' => 'adjustmentJournalApproval'
                 )); ?>
             </td>
         </tr>
@@ -295,12 +273,12 @@
                     'id' => 'User_roles_' . $counter, 
                     'value' => 'cashierHead'
                 )); ?>
-                <?php echo CHtml::label('KAS SUPERVISOR', 'User_roles_' . $counter++, array('style' => 'display: inline')); ?>
+                <?php echo CHtml::label('SELECT ALL', 'User_roles_' . $counter++, array('style' => 'display: inline')); ?>
             </td>
             <td colspan="5" style="text-align: center; font-weight: bold; background-color: greenyellow">Kas</td>
         </tr>
         <tr>
-            <td>11. Transaksi Kas</td>
+            <td>10. Transaksi Kas Umum</td>
             <td style="text-align: center">
                 <?php echo CHtml::checkBox("User[roles][cashTransactionCreate]", CHtml::resolveValue($model, "roles[cashTransactionCreate]"), array(
                     'id' => 'User_roles_' . $counter++, 
@@ -323,6 +301,56 @@
                 <?php echo CHtml::checkBox("User[roles][cashTransactionApproval]", CHtml::resolveValue($model, "roles[cashTransactionApproval]"), array(
                     'id' => 'User_roles_' . $counter++, 
                     'value' => 'cashTransactionApproval'
+                )); ?>
+            </td>
+        </tr>
+        <tr>
+            <td>11. Transaksi Kas Khusus</td>
+            <td style="text-align: center">
+                <?php echo CHtml::checkBox("User[roles][cashTransactionRestrictedCreate]", CHtml::resolveValue($model, "roles[cashTransactionRestrictedCreate]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'cashTransactionRestrictedCreate'
+                )); ?>
+            </td>
+            <td style="text-align: center">
+                <?php echo CHtml::checkBox("User[roles][cashTransactionRestrictedEdit]", CHtml::resolveValue($model, "roles[cashTransactionRestrictedEdit]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'cashTransactionRestrictedEdit'
+                )); ?>
+            </td>
+            <td style="text-align: center">
+                <?php echo CHtml::checkBox("User[roles][cashTransactionRestrictedView]", CHtml::resolveValue($model, "roles[cashTransactionRestrictedView]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'cashTransactionRestrictedView'
+                )); ?>
+            </td>
+            <td style="text-align: center">
+                <?php echo CHtml::checkBox("User[roles][cashTransactionRestrictedApproval]", CHtml::resolveValue($model, "roles[cashTransactionRestrictedApproval]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'cashTransactionRestrictedApproval'
+                )); ?>
+            </td>
+        </tr>
+        <tr>
+            <td>12. Transaksi Jurnal Umum</td>
+            <td style="text-align: center">
+                <?php echo CHtml::checkBox("User[roles][adjustmentJournalCreate]", CHtml::resolveValue($model, "roles[adjustmentJournalCreate]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'adjustmentJournalCreate'
+                )); ?>
+            </td>
+            <td>&nbsp;</td>
+            <td style="text-align: center">
+                <?php echo CHtml::checkBox("User[roles][adjustmentJournalView]", CHtml::resolveValue($model, "roles[adjustmentJournalView]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'adjustmentJournalView'
+                )); ?>
+            </td>
+            <td style="text-align: center">
+                <?php //echo $counter; ?>
+                <?php echo CHtml::checkBox("User[roles][adjustmentJournalApproval]", CHtml::resolveValue($model, "roles[adjustmentJournalApproval]"), array(
+                    'id' => 'User_roles_' . $counter++, 
+                    'value' => 'adjustmentJournalApproval'
                 )); ?>
             </td>
         </tr>

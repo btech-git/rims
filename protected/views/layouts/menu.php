@@ -634,7 +634,10 @@
         Yii::app()->user->checkAccess('assetManagementView') || 
         Yii::app()->user->checkAccess('financialSummary') || 
         Yii::app()->user->checkAccess('cancelledTransactionView') || 
-        Yii::app()->user->checkAccess('cashierHead')
+        Yii::app()->user->checkAccess('cashTransactionRestrictedCreate') || 
+        Yii::app()->user->checkAccess('cashTransactionRestrictedEdit') || 
+        Yii::app()->user->checkAccess('cashTransactionRestrictedView') || 
+        Yii::app()->user->checkAccess('cashTransactionRestrictedApproval')
     ): ?>
         <li class="mdropdown"><a href="#">ACCOUNTING/FINANCE</a>
             <?php $this->widget('zii.widgets.CMenu', array(
@@ -692,9 +695,10 @@
                     ),
                     array('label' => 'KAS / BANK', 'url' => array('#'), 'itemOptions' => array('class' => 'title', 'style' => 'text-decoration: underline')),
                     array(
-                        'label' => 'Transaksi Kas Confidential', 
+                        'label' => 'Transaksi Kas Khusus', 
                         'url' => array('/transaction/cashTransactionRestricted/admin'), 
-                        'visible' => Yii::app()->user->checkAccess('cashierHead')
+                        'visible' => (Yii::app()->user->checkAccess('cashTransactionRestrictedCreate') || Yii::app()->user->checkAccess('cashTransactionRestrictedEdit') || 
+                            Yii::app()->user->checkAccess('cashTransactionRestrictedView') || Yii::app()->user->checkAccess('cashTransactionRestrictedApproval')),
                     ),
                 ),
             )); ?>

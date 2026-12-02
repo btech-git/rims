@@ -2,7 +2,7 @@
     <thead>
         <tr>
             <th style="text-align: center; width: 50%">
-                <?php //echo $counter; ?>
+                <?php echo $counter; ?>
                 <?php echo CHtml::checkBox("User[roles][idleManagement]", CHtml::resolveValue($model, "roles[idleManagement]"), array(
                     'id' => 'User_roles_' . $counter, 
                     'value' => 'idleManagement'
@@ -104,7 +104,7 @@
             <td>&nbsp;</td>
             <td>&nbsp;</td>
             <td style="text-align: center">
-                <?php //echo $counter; ?>
+                <?php echo $counter; ?>
                 <?php echo CHtml::checkBox("User[roles][vehicleInServiceView]", CHtml::resolveValue($model, "roles[vehicleInServiceView]"), array(
                     'id' => 'User_roles_' . $counter++, 
                     'value' => 'vehicleInServiceView'

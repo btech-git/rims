@@ -38,31 +38,31 @@
                 'Operasional' => array(
                     'content' => $this->renderPartial('_formOperational', array(
                         'model' => $model, 
-                        'counter' => $counter+82,
+                        'counter' => $counter+86,
                     ), true),
                 ),
                 'Gudang' => array(
                     'content' => $this->renderPartial('_formInventory', array(
                         'model' => $model, 
-                        'counter' => $counter+118,
+                        'counter' => $counter+122,
                     ), true),
                 ),
                 'Management' => array(
                     'content' => $this->renderPartial('_formIdleManagement', array(
                         'model' => $model, 
-                        'counter' => $counter+140,
+                        'counter' => $counter+144,
                     ), true),
                 ),
                 'Accounting/Finance' => array(
                     'content' => $this->renderPartial('_formFinance', array(
                         'model' => $model, 
-                        'counter' => $counter+154,
+                        'counter' => $counter+158,
                     ), true),
                 ),
                 'HRD' => array(
                     'content' => $this->renderPartial('_formHumanResource', array(
                         'model' => $model, 
-                        'counter' => $counter+165,
+                        'counter' => $counter+169,
                     ), true),
                 ),
             ),
@@ -83,43 +83,43 @@
                 'Setting Company' => array(
                     'content' => $this->renderPartial('_formCompany', array(
                         'model' => $model, 
-                        'counter' => $counter+192
+                        'counter' => $counter+196
                     ), true)
                 ),
                 'Setting Vehicle' => array(
                     'content' => $this->renderPartial('_formVehicle', array(
                         'model' => $model, 
-                        'counter' => $counter+229
+                        'counter' => $counter+233
                     ), true)
                 ),
                 'Setting Product' => array(
                     'content' => $this->renderPartial('_formProduct', array(
                         'model' => $model, 
-                        'counter' => $counter+262
+                        'counter' => $counter+266
                     ), true)
                 ),
                 'Setting Service' => array(
                     'content' => $this->renderPartial('_formService', array(
                         'model' => $model, 
-                        'counter' => $counter+307
+                        'counter' => $counter+311
                     ), true)
                 ),
                 'Setting Accounting' => array(
                     'content' => $this->renderPartial('_formAccounting', array(
                         'model' => $model, 
-                        'counter' => $counter+324
+                        'counter' => $counter+328
                     ), true)
                 ),
                 'Setting Master' => array(
                     'content' => $this->renderPartial('_formMaster', array(
                         'model' => $model, 
-                        'counter' => $counter+345
+                        'counter' => $counter+349
                     ), true)
                 ),
                 'Laporan' => array(
                     'content' => $this->renderPartial('_formReport', array(
                         'model' => $model, 
-                        'counter' => $counter+405
+                        'counter' => $counter+409
                     ), true)
                 ),
             ),
@@ -135,7 +135,7 @@
 
 <br /><br />
 
-<?php $counter = 498; ?>
+<?php $counter = 502; ?>
 <div id="front-role-panel" <?php if (!$model->is_front_access): ?>style="display: none"<?php endif; ?>>
     <?php echo $this->renderPartial('_formRimsFront', array(
         'model'=>$model,
