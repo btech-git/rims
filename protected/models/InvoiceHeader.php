@@ -3015,7 +3015,7 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
 //        ";
 
         $sql = "
-            SELECT r.id, r.invoice_number, r.total_product + r.total_service + r.package_price AS total_price
+            SELECT r.id, r.invoice_number, r.product_price + r.service_price + r.package_price AS total_price
             FROM " . InvoiceHeader::model()->tableName() . " r
             WHERE substr(r.invoice_date, 1, 10) BETWEEN :start_date AND :end_date AND r.user_id_cancelled IS NULL" . $customerConditionSql . " 
             ORDER BY r.invoice_date ASC, r.invoice_number ASC
