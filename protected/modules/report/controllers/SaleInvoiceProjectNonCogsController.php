@@ -140,11 +140,12 @@ class SaleInvoiceProjectNonCogsController extends Controller {
         $grandTotalSum = '0.00';
         
         foreach ($saleProjectReport as $i => $dataItem) {
-            $quantity = $dataItem['quantity'];
-            $discount = $dataItem['discount'];
-            $unitPriceParts = $dataItem['unit_price'];
-            $unitPriceService = $dataItem['unit_price'];
-            $grandTotal = $dataItem['total_price'];
+            $quantity = $dataItem['total_product'] + $dataItem['total_service'];
+            $productPrice = $dataItem['product_price'];
+            $servicePrice = $dataItem['service_price'];
+            $discountAmount = $dataItem['total_discount']; 
+            $totalPrice = $productPrice + $servicePrice;
+            $invoiceHeader = InvoiceHeader::model()->findByPk($dataItem['id']);
 
             $worksheet->setCellValue("A{$counter}", $dataItem['invoice_number']);
             $worksheet->setCellValue("B{$counter}", $dataItem['invoice_date']);
@@ -152,27 +153,22 @@ class SaleInvoiceProjectNonCogsController extends Controller {
             $worksheet->setCellValue("D{$counter}", $dataItem['insurance']);
             $worksheet->setCellValue("E{$counter}", $dataItem['car_make'] . ' - ' . $dataItem['car_model'] . ' - ' . $dataItem['car_sub_model']);
             $worksheet->setCellValue("F{$counter}", $dataItem['plate_number']);
-            $worksheet->setCellValue("G{$counter}", $dataItem['work_order_number']);
-            $worksheet->setCellValue("H{$counter}", $dataItem['customer_work_order_number']);
+            $worksheet->setCellValue("G{$counter}", $dataItem['customer_work_order_number']);
+            $worksheet->setCellValue("H{$counter}", $dataItem['work_order_number']);
             $worksheet->setCellValue("I{$counter}", $dataItem['vehicle_mileage']);
-            $worksheet->setCellValue("J{$counter}", $dataItem['service']);
-            $worksheet->setCellValue("K{$counter}", $dataItem['product']);
-            if (empty($dataItem['product'])) {
-                $worksheet->setCellValue("L{$counter}", $unitPriceService);
-                $worksheet->setCellValue("M{$counter}", '0.00');
-                $totalUnitPriceService += $unitPriceService;
-            } else {
-                $worksheet->setCellValue("L{$counter}", '0.00');
-                $worksheet->setCellValue("M{$counter}", $unitPriceParts);
-                $totalUnitPriceParts += $unitPriceParts;
-            }
+            $worksheet->setCellValue("J{$counter}", $invoiceHeader->serviceLists);
+            $worksheet->setCellValue("K{$counter}", $invoiceHeader->productLists);
+            $worksheet->setCellValue("L{$counter}", $servicePrice);
+            $worksheet->setCellValue("M{$counter}", $productPrice);
             $worksheet->setCellValue("N{$counter}", $quantity);
-            $worksheet->setCellValue("O{$counter}", $discount);
-            $worksheet->setCellValue("P{$counter}", $grandTotal);
+            $worksheet->setCellValue("O{$counter}", $discountAmount);
+            $worksheet->setCellValue("P{$counter}", $totalPrice);
             
+            $totalUnitPriceParts += $productPrice;
+            $totalUnitPriceService += $servicePrice;
             $totalQuantity += $quantity;
-            $grandTotalSum += $grandTotal;
-            $totalDiscount += $discount;
+            $grandTotalSum += $totalPrice;
+            $totalDiscount += $discountAmount;
             $counter++;
         }
         
