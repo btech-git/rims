@@ -46,9 +46,9 @@
             <?php $totalPriceSum = '0.00'; ?>
             
             <?php foreach ($saleProjectReport as $i => $dataItem): ?>
-                <?php /*$quantity = $dataItem['quantity']; ?>
+                <?php $quantity = $dataItem['quantity']; ?>
                 <?php $unitPrice = $quantity * $dataItem['unit_price']; ?>
-                <?php $discountAmount = $dataItem['discount'];*/ ?>
+                <?php $discountAmount = $dataItem['discount']; ?>
                 <?php $totalPrice = $dataItem['total_price']; ?>
             
                 <tr>
@@ -56,7 +56,7 @@
                         <?php echo $dataItem['invoice_number']; //CHtml::link($dataItem['invoice_number'], Yii::app()->createUrl("transaction/invoiceHeader/view", array("id" => $dataItem['id'])), array('target' => '_blank')); ?>
                     </td>
                     <td>
-                        <?php /*echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['invoice_date']))); ?>
+                        <?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['invoice_date']))); ?>
                     </td>
                     <td><?php echo CHtml::encode($dataItem['customer_name']); ?></td>
                     <td><?php echo CHtml::encode($dataItem['plate_number']); ?></td>
@@ -84,22 +84,22 @@
                         <?php endif; ?>
                     </td>
                     <td style="text-align: center"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $quantity)); ?></td>
-                    <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $discountAmount));*/ ?></td>
+                    <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $discountAmount)); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalPrice)); ?></td>
                 </tr>
                 
-                <?php /*$totalQuantity += $quantity; ?>
-                <?php $totalDiscount += $discountAmount;*/ ?>
+                <?php $totalQuantity += $quantity; ?>
+                <?php $totalDiscount += $discountAmount; ?>
                 <?php $totalPriceSum += $totalPrice; ?>
             <?php endforeach; ?>
         </tbody>
         <tfoot>
             <tr>
                 <td style="font-weight: bold; text-align: right" colspan="9">TOTAL</td>
-                    <td style="text-align: right"><?php /*echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalUnitPriceParts)); ?></td>
+                    <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalUnitPriceParts)); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalUnitPriceService)); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalQuantity)); ?></td>
-                    <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalDiscount));*/ ?></td>
+                    <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalDiscount)); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalPriceSum)); ?></td>
             </tr>
         </tfoot>

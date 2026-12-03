@@ -375,116 +375,116 @@ class Invoices extends CComponent {
         return $valid;
     }
     
-    public function flushSaleOrder() {
-        
-        if ($this->header->isNewRecord) {
-            $invoiceHeader = InvoiceHeader::model()->findByAttributes(array('customer_id' => $this->header->customer_id));
-            $this->header->is_new_customer = $invoiceHeader === null ? 1 : 0;
-        }
-        
-        $valid = $this->header->save();
-
-        //save request detail
-        foreach ($this->details as $detail) {
-            $detail->invoice_id = $this->header->id;
-            $valid = $detail->save(false) && $valid;
-        }
-
-        JurnalUmum::model()->deleteAllByAttributes(array(
-            'kode_transaksi' => $this->header->invoice_number,
-        ));
-
-        $transactionType = 'Invoice';
-        $postingDate = date('Y-m-d');
-        $transactionCode = $this->header->invoice_number;
-        $transactionDate = $this->header->invoice_date;
-        $branchId = $this->header->branch_id;
-        $transactionSubject = $this->header->customer->name;
-        $remark = $this->header->note;
-
-        $coaReceivableId = $this->header->customer->coa_id;
-
-        $journalReferences = array();
-        $saleOrderDetails = TransactionSalesOrderDetail::model()->findAll(array(
-            'condition' => 'sales_order_id = :sales_order_id', 
-            'params' => array(':sales_order_id' => $this->header->sales_order_id)
-        ));
-        
-        $jurnalUmumReceivable = new JurnalUmum;
-        $jurnalUmumReceivable->kode_transaksi = $transactionCode;
-        $jurnalUmumReceivable->tanggal_transaksi = $transactionDate;
-        $jurnalUmumReceivable->coa_id = $coaReceivableId;
-        $jurnalUmumReceivable->branch_id = $this->header->branch_id;
-        $jurnalUmumReceivable->total = $this->header->total_price;
-        $jurnalUmumReceivable->debet_kredit = 'D';
-        $jurnalUmumReceivable->tanggal_posting = date('Y-m-d');
-        $jurnalUmumReceivable->transaction_subject = $transactionSubject;
-        $jurnalUmumReceivable->remark = $remark;
-        $jurnalUmumReceivable->is_coa_category = 0;
-        $jurnalUmumReceivable->transaction_type = $transactionType;
-        $valid = $jurnalUmumReceivable->save() && $valid;
-
-        if ($this->header->ppn_total > '0.00') {
-            $coaPpn = Coa::model()->findByAttributes(array('code' => '224.00.001'));
-            $jurnalUmumPpn = new JurnalUmum;
-            $jurnalUmumPpn->kode_transaksi = $transactionCode;
-            $jurnalUmumPpn->tanggal_transaksi = $transactionDate;
-            $jurnalUmumPpn->coa_id = $coaPpn->id;
-            $jurnalUmumPpn->branch_id = $this->header->branch_id;
-            $jurnalUmumPpn->total = $this->header->ppn_total;
-            $jurnalUmumPpn->debet_kredit = 'K';
-            $jurnalUmumPpn->tanggal_posting = date('Y-m-d');
-            $jurnalUmumPpn->transaction_subject = $transactionSubject;
-            $jurnalUmumPpn->remark = $remark;
-            $jurnalUmumPpn->is_coa_category = 0;
-            $jurnalUmumPpn->transaction_type = $transactionType;
-            $valid = $jurnalUmumPpn->save() && $valid;
-        }
-
-        foreach ($this->details as $detail) {
-            $jurnalUmumHpp = $detail->product->productSubMasterCategory->coa_hpp;
-            $journalReferences[$jurnalUmumHpp]['debet_kredit'] = 'D';
-            $journalReferences[$jurnalUmumHpp]['is_coa_category'] = 0;
-            $journalReferences[$jurnalUmumHpp]['values'][] = $detail->product->averageCogs * $detail->quantity;
-
-            $jurnalUmumPenjualan = $detail->product->productSubMasterCategory->coa_penjualan_barang_dagang;
-            $journalReferences[$jurnalUmumPenjualan]['debet_kredit'] = 'K';
-            $journalReferences[$jurnalUmumPenjualan]['is_coa_category'] = 0;
-            $journalReferences[$jurnalUmumPenjualan]['values'][] = $detail->unit_price * $detail->quantity;
-
-            $jurnalUmumOutstandingPart = $detail->product->productSubMasterCategory->coa_outstanding_part_id;
-            $journalReferences[$jurnalUmumOutstandingPart]['debet_kredit'] = 'K';
-            $journalReferences[$jurnalUmumOutstandingPart]['is_coa_category'] = 0;
-            $journalReferences[$jurnalUmumOutstandingPart]['values'][] = $detail->product->averageCogs * $detail->quantity;
-
-            if ($detail->discount > '0.00') {
-                $jurnalUmumDiskon = $detail->product->productSubMasterCategory->coa_diskon_penjualan;
-                $journalReferences[$jurnalUmumDiskon]['debet_kredit'] = 'D';
-                $journalReferences[$jurnalUmumDiskon]['is_coa_category'] = 0;
-                $journalReferences[$jurnalUmumDiskon]['values'][] = $detail->discountAmount;
-            }
-        }
-
-        foreach ($journalReferences as $coaId => $journalReference) {
-            $jurnalUmumPersediaan = new JurnalUmum();
-            $jurnalUmumPersediaan->kode_transaksi = $transactionCode;
-            $jurnalUmumPersediaan->tanggal_transaksi = $transactionDate;
-            $jurnalUmumPersediaan->coa_id = $coaId;
-            $jurnalUmumPersediaan->branch_id = $branchId;
-            $jurnalUmumPersediaan->total = array_sum($journalReference['values']);
-            $jurnalUmumPersediaan->debet_kredit = $journalReference['debet_kredit'];
-            $jurnalUmumPersediaan->tanggal_posting = $postingDate;
-            $jurnalUmumPersediaan->transaction_subject = $transactionSubject;
-            $jurnalUmumPersediaan->remark = $remark;
-            $jurnalUmumPersediaan->is_coa_category = $journalReference['is_coa_category'];
-            $jurnalUmumPersediaan->transaction_type = $transactionType;
-            $jurnalUmumPersediaan->save();
-        }
-            
-        $this->saveTransactionLog();
-        
-        return $valid;
-    }
+//    public function flushSaleOrder() {
+//        
+//        if ($this->header->isNewRecord) {
+//            $invoiceHeader = InvoiceHeader::model()->findByAttributes(array('customer_id' => $this->header->customer_id));
+//            $this->header->is_new_customer = $invoiceHeader === null ? 1 : 0;
+//        }
+//        
+//        $valid = $this->header->save();
+//
+//        //save request detail
+//        foreach ($this->details as $detail) {
+//            $detail->invoice_id = $this->header->id;
+//            $valid = $detail->save(false) && $valid;
+//        }
+//
+//        JurnalUmum::model()->deleteAllByAttributes(array(
+//            'kode_transaksi' => $this->header->invoice_number,
+//        ));
+//
+//        $transactionType = 'Invoice';
+//        $postingDate = date('Y-m-d');
+//        $transactionCode = $this->header->invoice_number;
+//        $transactionDate = $this->header->invoice_date;
+//        $branchId = $this->header->branch_id;
+//        $transactionSubject = $this->header->customer->name;
+//        $remark = $this->header->note;
+//
+//        $coaReceivableId = $this->header->customer->coa_id;
+//
+//        $journalReferences = array();
+//        $saleOrderDetails = TransactionSalesOrderDetail::model()->findAll(array(
+//            'condition' => 'sales_order_id = :sales_order_id', 
+//            'params' => array(':sales_order_id' => $this->header->sales_order_id)
+//        ));
+//        
+//        $jurnalUmumReceivable = new JurnalUmum;
+//        $jurnalUmumReceivable->kode_transaksi = $transactionCode;
+//        $jurnalUmumReceivable->tanggal_transaksi = $transactionDate;
+//        $jurnalUmumReceivable->coa_id = $coaReceivableId;
+//        $jurnalUmumReceivable->branch_id = $this->header->branch_id;
+//        $jurnalUmumReceivable->total = $this->header->total_price;
+//        $jurnalUmumReceivable->debet_kredit = 'D';
+//        $jurnalUmumReceivable->tanggal_posting = date('Y-m-d');
+//        $jurnalUmumReceivable->transaction_subject = $transactionSubject;
+//        $jurnalUmumReceivable->remark = $remark;
+//        $jurnalUmumReceivable->is_coa_category = 0;
+//        $jurnalUmumReceivable->transaction_type = $transactionType;
+//        $valid = $jurnalUmumReceivable->save() && $valid;
+//
+//        if ($this->header->ppn_total > '0.00') {
+//            $coaPpn = Coa::model()->findByAttributes(array('code' => '224.00.001'));
+//            $jurnalUmumPpn = new JurnalUmum;
+//            $jurnalUmumPpn->kode_transaksi = $transactionCode;
+//            $jurnalUmumPpn->tanggal_transaksi = $transactionDate;
+//            $jurnalUmumPpn->coa_id = $coaPpn->id;
+//            $jurnalUmumPpn->branch_id = $this->header->branch_id;
+//            $jurnalUmumPpn->total = $this->header->ppn_total;
+//            $jurnalUmumPpn->debet_kredit = 'K';
+//            $jurnalUmumPpn->tanggal_posting = date('Y-m-d');
+//            $jurnalUmumPpn->transaction_subject = $transactionSubject;
+//            $jurnalUmumPpn->remark = $remark;
+//            $jurnalUmumPpn->is_coa_category = 0;
+//            $jurnalUmumPpn->transaction_type = $transactionType;
+//            $valid = $jurnalUmumPpn->save() && $valid;
+//        }
+//
+//        foreach ($this->details as $detail) {
+//            $jurnalUmumHpp = $detail->product->productSubMasterCategory->coa_hpp;
+//            $journalReferences[$jurnalUmumHpp]['debet_kredit'] = 'D';
+//            $journalReferences[$jurnalUmumHpp]['is_coa_category'] = 0;
+//            $journalReferences[$jurnalUmumHpp]['values'][] = $detail->product->averageCogs * $detail->quantity;
+//
+//            $jurnalUmumPenjualan = $detail->product->productSubMasterCategory->coa_penjualan_barang_dagang;
+//            $journalReferences[$jurnalUmumPenjualan]['debet_kredit'] = 'K';
+//            $journalReferences[$jurnalUmumPenjualan]['is_coa_category'] = 0;
+//            $journalReferences[$jurnalUmumPenjualan]['values'][] = $detail->unit_price * $detail->quantity;
+//
+//            $jurnalUmumOutstandingPart = $detail->product->productSubMasterCategory->coa_outstanding_part_id;
+//            $journalReferences[$jurnalUmumOutstandingPart]['debet_kredit'] = 'K';
+//            $journalReferences[$jurnalUmumOutstandingPart]['is_coa_category'] = 0;
+//            $journalReferences[$jurnalUmumOutstandingPart]['values'][] = $detail->product->averageCogs * $detail->quantity;
+//
+//            if ($detail->discount > '0.00') {
+//                $jurnalUmumDiskon = $detail->product->productSubMasterCategory->coa_diskon_penjualan;
+//                $journalReferences[$jurnalUmumDiskon]['debet_kredit'] = 'D';
+//                $journalReferences[$jurnalUmumDiskon]['is_coa_category'] = 0;
+//                $journalReferences[$jurnalUmumDiskon]['values'][] = $detail->discountAmount;
+//            }
+//        }
+//
+//        foreach ($journalReferences as $coaId => $journalReference) {
+//            $jurnalUmumPersediaan = new JurnalUmum();
+//            $jurnalUmumPersediaan->kode_transaksi = $transactionCode;
+//            $jurnalUmumPersediaan->tanggal_transaksi = $transactionDate;
+//            $jurnalUmumPersediaan->coa_id = $coaId;
+//            $jurnalUmumPersediaan->branch_id = $branchId;
+//            $jurnalUmumPersediaan->total = array_sum($journalReference['values']);
+//            $jurnalUmumPersediaan->debet_kredit = $journalReference['debet_kredit'];
+//            $jurnalUmumPersediaan->tanggal_posting = $postingDate;
+//            $jurnalUmumPersediaan->transaction_subject = $transactionSubject;
+//            $jurnalUmumPersediaan->remark = $remark;
+//            $jurnalUmumPersediaan->is_coa_category = $journalReference['is_coa_category'];
+//            $jurnalUmumPersediaan->transaction_type = $transactionType;
+//            $jurnalUmumPersediaan->save();
+//        }
+//            
+//        $this->saveTransactionLog();
+//        
+//        return $valid;
+//    }
     
     public function saveTransactionLog() {
         $transactionLog = new TransactionLog();
