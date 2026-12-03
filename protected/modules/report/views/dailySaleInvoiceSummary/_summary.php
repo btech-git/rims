@@ -33,7 +33,6 @@
                 <th>Plat #</th>
                 <th>Frame #</th>
                 <th>Asuransi</th>
-                <th>Amount</th>
                 <th>Parts (Rp)</th>
                 <th>Jasa (Rp)</th>
                 <th>DPP Parts</th>
@@ -79,9 +78,6 @@
                     <td><?php echo CHtml::encode(CHtml::value($header, 'vehicle.plate_number')); ?></td>
                     <td><?php echo CHtml::encode(CHtml::value($header, 'vehicle.frame_number')); ?></td>
                     <td><?php echo CHtml::encode(CHtml::value($header, 'insuranceCompany.name')); ?></td>
-                    <td style="text-align: right">
-                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $header->subTotalAfterTax)); ?>
-                    </td>
                     <td style="text-align: right">
                         <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $header->productPriceAfterTax)); ?>
                     </td>
@@ -132,7 +128,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="10" style="text-align:right">TOTAL</td>
+                <td colspan="9" style="text-align:right">TOTAL</td>
                 <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalPartsAmount)); ?></td>
                 <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalServiceAmount)); ?></td>
                 <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalPriceBeforeTax)); ?></td>
