@@ -2977,7 +2977,7 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
     
     public static function getSaleByProjectReport($startDate, $endDate, $branchId, $customerId) {
 //        $branchConditionSql = '';
-//        $customerConditionSql = '';
+        $customerConditionSql = '';
         
         $params = array(
             ':start_date' => $startDate,
@@ -2989,10 +2989,10 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
 //            $params[':branch_id'] = $branchId;
 //        }
 //        
-//        if (!empty($customerId)) {
-//            $customerConditionSql = ' AND r.customer_id = :customer_id';
-//            $params[':customer_id'] = $customerId;
-//        }
+        if (!empty($customerId)) {
+            $customerConditionSql = ' AND r.customer_id = :customer_id';
+            $params[':customer_id'] = $customerId;
+        }
         
 //        $sql = "
 //            SELECT r.id, r.customer_id, r.invoice_number, r.invoice_date, d.product_id, p.name AS product, d.service_id, s.name AS service, d.quantity, 
@@ -3018,7 +3018,7 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
             SELECT d.invoice_id, MAX(r.invoice_number) as invoice_number, SUM(d.total_price) as total_price
             FROM " . InvoiceHeader::model()->tableName() . " r
             INNER JOIN " . InvoiceDetail::model()->tableName() . " d ON r.id = d.invoice_id
-            WHERE substr(r.invoice_date, 1, 10) BETWEEN :start_date AND :end_date AND r.status NOT LIKE '%CANCELLED%'
+            WHERE substr(r.invoice_date, 1, 10) BETWEEN :start_date AND :end_date AND r.status NOT LIKE '%CANCELLED%'" . $customerConditionSql . " 
             GROUP BY d.invoice_id
             ORDER BY r.invoice_date ASC, r.invoice_number ASC
         ";
