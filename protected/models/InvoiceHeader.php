@@ -2976,7 +2976,7 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
     }
     
     public static function getSaleByProjectReport($startDate, $endDate, $branchId, $customerId) {
-//        $branchConditionSql = '';
+        $branchConditionSql = '';
         $customerConditionSql = '';
         
         $params = array(
@@ -2988,7 +2988,7 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
             $branchConditionSql = ' AND r.branch_id = :branch_id';
             $params[':branch_id'] = $branchId;
         }
-//        
+        
         if (!empty($customerId)) {
             $customerConditionSql = ' AND r.customer_id = :customer_id';
             $params[':customer_id'] = $customerId;
