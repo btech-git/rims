@@ -46,14 +46,16 @@
             <?php $totalPriceSum = '0.00'; ?>
             
             <?php foreach ($saleProjectReport as $i => $dataItem): ?>
-                <?php $quantity = $dataItem['quantity']; ?>
-                <?php $unitPrice = $quantity * $dataItem['unit_price']; ?>
-                <?php $discountAmount = $dataItem['discount']; ?>
-                <?php $totalPrice = $dataItem['total_price']; ?>
+                <?php $quantity = $dataItem['total_product'] + $dataItem['total_service']; ?>
+                <?php $productPrice = $dataItem['product_price']; ?>
+                <?php $servicePrice = $dataItem['service_price']; ?>
+                <?php $discountAmount = $dataItem['total_discount']; ?>
+                <?php $totalPrice = $productPrice + $servicePrice; ?>
+                <?php $invoiceHeader = InvoiceHeader::model()->findByPk($dataItem['id']); ?>
             
                 <tr>
                     <td>
-                        <?php echo $dataItem['invoice_number']; //CHtml::link($dataItem['invoice_number'], Yii::app()->createUrl("transaction/invoiceHeader/view", array("id" => $dataItem['id'])), array('target' => '_blank')); ?>
+                        <?php echo CHtml::link($dataItem['invoice_number'], Yii::app()->createUrl("transaction/invoiceHeader/view", array("id" => $dataItem['id'])), array('target' => '_blank')); ?>
                     </td>
                     <td>
                         <?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['invoice_date']))); ?>
@@ -65,23 +67,15 @@
                         <?php echo CHtml::link($dataItem['work_order_number'], Yii::app()->createUrl("frontDesk/registrationTransaction/view", array("id" => $dataItem['registration_transaction_id'])), array('target' => '_blank')); ?>
                     </td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $dataItem['vehicle_mileage'])); ?></td>
-                    <td><?php echo CHtml::encode($dataItem['service']); ?></td>
-                    <td><?php echo CHtml::encode($dataItem['product']); ?></td>
+                    <td><?php echo CHtml::encode($invoiceHeader->serviceLists); ?></td>
+                    <td><?php echo CHtml::encode($invoiceHeader->productLists); ?></td>
                     <td style="text-align: right">
-                        <?php if (empty($dataItem['product'])): ?>
-                            <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $unitPrice)); ?>
-                            <?php $totalUnitPriceParts += $unitPrice; ?>
-                        <?php else: ?>
-                            <?php echo ''; ?>
-                        <?php endif; ?>
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $productPrice)); ?>
+                        <?php $totalUnitPriceParts += $productPrice; ?>
                     </td>
                     <td style="text-align: right">
-                        <?php if (empty($dataItem['product'])): ?>
-                            <?php echo ''; ?>
-                        <?php else: ?>
-                            <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $unitPrice)); ?>
-                            <?php $totalUnitPriceService += $unitPrice; ?>
-                        <?php endif; ?>
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $servicePrice)); ?>
+                        <?php $totalUnitPriceService += $servicePrice; ?>
                     </td>
                     <td style="text-align: center"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $quantity)); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $discountAmount)); ?></td>
