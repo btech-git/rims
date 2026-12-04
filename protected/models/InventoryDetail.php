@@ -163,10 +163,12 @@ class InventoryDetail extends CActiveRecord {
         if ($branchId !== '') {
             $criteria->compare('warehouse.branch_id', $branchId);
         }
-        $criteria->order = 't.transaction_date ASC, t.transaction_time ASC';
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
+            'sort' => array(
+                'defaultOrder' => 't.transaction_date ASC, t.transaction_time ASC',
+            ),
             'pagination' => array(
                 'pageSize' => 500,
                 'currentPage' => $page - 1,
