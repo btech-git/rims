@@ -387,6 +387,12 @@
                             Yii::app()->user->checkAccess('cashTransactionView') || Yii::app()->user->checkAccess('cashTransactionApproval'))
                     ),
                     array(
+                        'label' => 'Transaksi Kas Khusus', 
+                        'url' => array('/transaction/cashTransactionRestricted/admin'), 
+                        'visible' => (Yii::app()->user->checkAccess('cashTransactionRestrictedCreate') || Yii::app()->user->checkAccess('cashTransactionRestrictedEdit') || 
+                            Yii::app()->user->checkAccess('cashTransactionRestrictedView') || Yii::app()->user->checkAccess('cashTransactionRestrictedApproval')),
+                    ),
+                    array(
                         'label' => 'Transaksi Jurnal Umum', 
                         'url' => array('/accounting/journalAdjustment/admin'), 
                         'visible' => (Yii::app()->user->checkAccess('adjustmentJournalCreate') || Yii::app()->user->checkAccess('adjustmentJournalView') || 
@@ -692,13 +698,6 @@
                         'label' => 'Saldo Awal COA', 
                         'url' => array('/accounting/journalBeginning/admin'), 
                         'visible' => Yii::app()->user->checkAccess('director'),
-                    ),
-                    array('label' => 'KAS / BANK', 'url' => array('#'), 'itemOptions' => array('class' => 'title', 'style' => 'text-decoration: underline')),
-                    array(
-                        'label' => 'Transaksi Kas Khusus', 
-                        'url' => array('/transaction/cashTransactionRestricted/admin'), 
-                        'visible' => (Yii::app()->user->checkAccess('cashTransactionRestrictedCreate') || Yii::app()->user->checkAccess('cashTransactionRestrictedEdit') || 
-                            Yii::app()->user->checkAccess('cashTransactionRestrictedView') || Yii::app()->user->checkAccess('cashTransactionRestrictedApproval')),
                     ),
                 ),
             )); ?>
