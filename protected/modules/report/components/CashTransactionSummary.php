@@ -36,6 +36,7 @@ class CashTransactionSummary extends CComponent {
 //        $endDate = (empty($endDate)) ? date('Y-m-d') : $endDate;
         $this->dataProvider->criteria->addBetweenCondition('t.transaction_date', $startDate, $endDate);
         $this->dataProvider->criteria->compare('t.branch_id', $branch);
+        $this->dataProvider->criteria->compare('t.is_restricted', 0);
     }
 
     public function reportGrandTotal() {

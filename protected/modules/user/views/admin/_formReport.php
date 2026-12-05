@@ -355,6 +355,16 @@
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
+                    <td>Transaksi Kas Khusus</td>
+                    <td style="text-align: center">
+                        <?php echo CHtml::checkBox("User[roles][cashTransactionRestrictedReport]", CHtml::resolveValue($model, "roles[cashTransactionRestrictedReport]"), array(
+                            'id' => 'User_roles_' . $counter++, 
+                            'value' => 'cashTransactionRestrictedReport'
+                        )); ?>
+                    </td>
+                    <td>&nbsp;</td>
+                </tr>
+                <tr>
                     <td>Bank Bulanan</td>
                     <td style="text-align: center">
                         <?php echo CHtml::checkBox("User[roles][monthlyBankingReport]", CHtml::resolveValue($model, "roles[monthlyBankingReport]"), array(

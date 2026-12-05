@@ -14,8 +14,8 @@ Yii::app()->clientScript->registerScript('userRoles', "
     }
 
     $(document).ready(function(){
-        checkRoles(0, 1, 514);
-        checkRoles(1, 2, 514);
+        checkRoles(0, 1, 515);
+        checkRoles(1, 2, 515);
         checkRoles(2, 3, 7);
         checkRoles(8, 9, 40);
         checkRoles(41, 42, 49);
@@ -36,16 +36,16 @@ Yii::app()->clientScript->registerScript('userRoles', "
         checkRoles(368, 369, 388);
         checkRoles(389, 390, 397);
         checkRoles(398, 399, 410);
-        checkRoles(411, 412, 501);
-        checkRoles(502, 503, 514);
+        checkRoles(411, 412, 502);
+        checkRoles(503, 504, 515);
     });
 
     $('#" . CHtml::activeId($model, 'roles') . "_0').click(function(){
-        checkRoles(0, 1, 514);
+        checkRoles(0, 1, 515);
     });
 
     $('#" . CHtml::activeId($model, 'roles') . "_1').click(function(){
-        checkRoles(1, 2, 514);
+        checkRoles(1, 2, 515);
     });
 
     $('#" . CHtml::activeId($model, 'roles') . "_2').click(function(){
@@ -129,21 +129,21 @@ Yii::app()->clientScript->registerScript('userRoles', "
     });
 		
     $('#" . CHtml::activeId($model, 'roles') . "_407').click(function(){
-        checkRoles(411, 412, 501);
+        checkRoles(411, 412, 502);
     });
 			
     $('#" . CHtml::activeId($model, 'roles') . "_498').click(function(){
-        checkRoles(502, 503, 514);
+        checkRoles(503, 504, 515);
     });
 
     $('#" . CHtml::activeId($model, 'is_main_access') . "').click(function(){
         if ($(this).prop('checked')) {
-            for (i = 2; i <= 501; i++) {
+            for (i = 2; i <= 502; i++) {
                 $('#" . CHtml::activeId($model, 'roles') . "_' + i).removeAttr('disabled');
                 $('#main-role-panel').show();
             }
         } else {
-            for (i = 2; i <= 501; i++) {
+            for (i = 2; i <= 502; i++) {
                 $('#" . CHtml::activeId($model, 'roles') . "_' + i).removeAttr('checked');
                 $('#" . CHtml::activeId($model, 'roles') . "_' + i).attr('disabled', true);
                 $('#main-role-panel').hide();
@@ -153,12 +153,12 @@ Yii::app()->clientScript->registerScript('userRoles', "
     
     $('#" . CHtml::activeId($model, 'is_front_access') . "').click(function(){
         if ($(this).prop('checked')) {
-            for (i = 501; i <= 514; i++) {
+            for (i = 503; i <= 515; i++) {
                 $('#" . CHtml::activeId($model, 'roles') . "_' + i).removeAttr('disabled');
                 $('#front-role-panel').show();
             }
         } else {
-            for (i = 501; i <= 514; i++) {
+            for (i = 503; i <= 515; i++) {
                 $('#" . CHtml::activeId($model, 'roles') . "_' + i).removeAttr('checked');
                 $('#" . CHtml::activeId($model, 'roles') . "_' + i).attr('disabled', true);
                 $('#front-role-panel').hide();

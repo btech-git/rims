@@ -135,7 +135,7 @@
 
 <br /><br />
 
-<?php $counter = 502; ?>
+<?php $counter = 503; ?>
 <div id="front-role-panel" <?php if (!$model->is_front_access): ?>style="display: none"<?php endif; ?>>
     <?php echo $this->renderPartial('_formRimsFront', array(
         'model'=>$model,

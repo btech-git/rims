@@ -493,6 +493,11 @@
                                         'visible' => Yii::app()->user->checkAccess('cashTransactionReport'),
                                     ),
                                     array(
+                                        'label' => 'Transaksi Kas Khusus', 
+                                        'url' => array('/report/cashTransactionRestricted/summary'), 
+                                        'visible' => Yii::app()->user->checkAccess('cashTransactionRestrictedReport'),
+                                    ),
+                                    array(
                                         'label' => 'Bank Bulanan', 
                                         'url' => array('/report/paymentByBankMonthly/summary'), 
                                         'visible' => Yii::app()->user->checkAccess('monthlyBankingReport'),
