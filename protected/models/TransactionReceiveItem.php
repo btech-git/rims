@@ -799,4 +799,100 @@ class TransactionReceiveItem extends MonthlyTransactionActiveRecord {
             ),
         ));
     }
+    
+    public static function getYearlySupplierInvoiceReport($year, $branchId) {
+        $branchConditionSql = '';
+      
+        $params = array(
+            ':year' => $year,
+        );
+        
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND i.recipient_branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+        
+        $sql = "SELECT i.supplier_id, MONTH(i.invoice_date) AS invoice_month, MAX(s.name) AS supplier_name, SUM(i.invoice_grand_total) AS invoice_total
+                FROM " . TransactionReceiveItem::model()->tableName() . " i 
+                INNER JOIN " . Supplier::model()->tableName() . " s ON s.id = i.supplier_id
+                WHERE YEAR(i.invoice_date) = :year AND i.user_id_cancelled IS NULL" . $branchConditionSql . "
+                GROUP BY i.supplier_id, MONTH(i.invoice_date)
+                ORDER BY supplier_name ASC, invoice_month ASC";
+                
+        $resultSet = Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+        
+        return $resultSet;
+    }    
+    
+    public static function getYearlySupplierPaymentReport($year, $branchId) {
+        $branchConditionSql = '';
+      
+        $params = array(
+            ':year' => $year,
+        );
+        
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND p.branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+      
+        $sql = "SELECT p.supplier_id, MONTH(p.payment_date) AS payment_month, MAX(s.name) AS supplier_name, SUM(p.payment_amount) AS payment_total
+                FROM " . PaymentOut::model()->tableName() . " p
+                INNER JOIN " . Supplier::model()->tableName() . " s ON s.id = p.supplier_id
+                WHERE YEAR(p.payment_date) = :year AND p.user_id_cancelled IS NULL" . $branchConditionSql . "
+                GROUP BY p.supplier_id, MONTH(p.payment_date)
+                ORDER BY supplier_name ASC, payment_month ASC";
+                
+        $resultSet = Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+        
+        return $resultSet;
+    }    
+    
+    public static function getBeginningSupplierInvoiceReport($year, $branchId) {
+        $branchConditionSql = '';
+      
+        $params = array(
+            ':invoice_date' => $year . '-01-01',
+        );
+        
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND i.recipient_branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+      
+        $sql = "SELECT i.supplier_id, MAX(c.name) AS supplier_name, SUM(i.invoice_grand_total) AS beginning_invoice_total
+                FROM " . TransactionReceiveItem::model()->tableName() . " i 
+                INNER JOIN " . Supplier::model()->tableName() . " c ON c.id = i.supplier_id
+                WHERE i.invoice_date >= '" . AppParam::BEGINNING_TRANSACTION_DATE . "' AND i.invoice_date < :invoice_date AND
+                    i.user_id_cancelled IS NULL" . $branchConditionSql . "
+                GROUP BY i.supplier_id";
+                
+        $resultSet = Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+        
+        return $resultSet;
+    }    
+  
+    public static function getBeginningSupplierPaymentReport($year, $branchId) {
+        $branchConditionSql = '';
+      
+        $params = array(
+            ':payment_date' => $year . '-01-01',
+        );
+        
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND i.branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+      
+        $sql = "SELECT p.supplier_id, MAX(s.name) AS supplier_name, SUM(p.payment_amount) AS beginning_payment_total
+                FROM " . PaymentOut::model()->tableName() . "  p
+                INNER JOIN " . Supplier::model()->tableName() . " s ON s.id = p.supplier_id
+                WHERE p.payment_date >= '" . AppParam::BEGINNING_TRANSACTION_DATE . "' AND p.payment_date < :payment_date AND 
+                    p.user_id_cancelled IS NULL" . $branchConditionSql . "
+                GROUP BY p.supplier_id";
+                
+        $resultSet = Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+        
+        return $resultSet;
+    }    
 }

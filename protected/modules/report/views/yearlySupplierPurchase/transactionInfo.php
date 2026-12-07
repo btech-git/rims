@@ -19,7 +19,7 @@
 
 <div style="font-weight: bold; text-align: center">
     <div style="font-size: larger">Raperind Motor <?php echo CHtml::encode(CHtml::value($branch, 'name')); ?></div>
-    <div style="font-size: larger">Transaksi Detail Penjualan</div>
+    <div style="font-size: larger">Transaksi Detail Pembelian</div>
     <div><?php echo CHtml::encode(strftime("%B",mktime(0,0,0,$month))); ?> <?php echo CHtml::encode($year); ?></div>
 </div>
 
