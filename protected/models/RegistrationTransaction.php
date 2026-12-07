@@ -1899,7 +1899,7 @@ class RegistrationTransaction extends MonthlyTransactionActiveRecord {
 
         if (!empty($workOrderNumber)) {
             $workOrderConditionSql = ' AND r.work_order_number LIKE :work_order_number';
-            $params[':plate_number'] = "%{$workOrderNumber}%";
+            $params[':work_order_number'] = "%{$workOrderNumber}%";
         }
 
         if (!empty($transactionStatus)) {
