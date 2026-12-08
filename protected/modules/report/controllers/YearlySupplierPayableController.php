@@ -4,7 +4,7 @@ class YearlySupplierPayableController extends Controller {
 
     public function filters() {
         return array(
-//            'access',
+            'access',
         );
     }
 

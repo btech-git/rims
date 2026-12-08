@@ -545,7 +545,7 @@
                                 array(
                                     'label' => 'Hutang Supplier Tahunan', 
                                     'url' => array('/report/yearlySupplierPayable/summary'), 
-//                                    'visible' => Yii::app()->user->checkAccess('customerReceivableReport'),
+                                    'visible' => Yii::app()->user->checkAccess('payableReport'),
                                 ),
                                     array(
                                         'label' => 'Kartu Hutang Supplier', 
