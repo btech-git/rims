@@ -164,7 +164,7 @@ class StockTireController extends Controller {
         $worksheet->getStyle("A1:A2")->getFont()->setBold(true);
         $worksheet->setCellValue('A1', 'Raperind Motor');
         $worksheet->setCellValue('A2', 'Stok Ban per Tahun Produksi');
-        $worksheet->setCellValue('A3', $endYear);
+//        $worksheet->setCellValue('A3', $endYear);
 
         $columnHeaderStart = 'F';
         $columnHeaderEnd = $columnHeaderStart;

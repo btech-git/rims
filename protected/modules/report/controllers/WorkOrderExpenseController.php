@@ -32,12 +32,13 @@ class WorkOrderExpenseController extends Controller {
         $pageSize = (isset($_GET['PageSize'])) ? $_GET['PageSize'] : '';
         $currentPage = (isset($_GET['page'])) ? $_GET['page'] : '';
         $currentSort = (isset($_GET['sort'])) ? $_GET['sort'] : '';
+        $supplierName = (isset($_GET['SupplierName'])) ? $_GET['SupplierName'] : '';
 
         $workOrderExpenseSummary = new WorkOrderExpenseSummary($workOrderExpense->search());
         $workOrderExpenseSummary->setupLoading();
         $workOrderExpenseSummary->setupPaging($pageSize, $currentPage);
         $workOrderExpenseSummary->setupSorting();
-        $workOrderExpenseSummary->setupFilter($startDate, $endDate, $branchId);
+        $workOrderExpenseSummary->setupFilter($startDate, $endDate, $branchId, $supplierName);
 
         if (isset($_GET['ResetFilter'])) {
             $this->redirect(array('summary'));
@@ -54,6 +55,7 @@ class WorkOrderExpenseController extends Controller {
             'startDate' => $startDate,
             'endDate' => $endDate,
             'currentSort' => $currentSort,
+            'supplierName' => $supplierName,
         ));
     }
 

@@ -4,13 +4,13 @@ class CashFlowController extends Controller {
 
     public function filters() {
         return array(
-//            'access',
+            'access',
         );
     }
 
     public function filterAccess($filterChain) {
         if ($filterChain->action->id === 'summary') {
-            if (!(Yii::app()->user->checkAccess('yearlyMaterialServiceUsageReport'))) {
+            if (!(Yii::app()->user->checkAccess('director'))) {
                 $this->redirect(array('/site/login'));
             }
         }
@@ -106,150 +106,94 @@ class CashFlowController extends Controller {
             $this->redirect(array('summary'));
         }
         
-//        if (isset($_GET['SaveExcel'])) {
-//            $this->saveToExcel($workingSheetReportData, $inventoryCurrentStockData, $year, $yearNow, $monthNow);
-//        }
+        if (isset($_GET['SaveExcel'])) {
+            $this->saveToExcel($cashFlowReportData, $year, $yearNow);
+        }
         
         $this->render('summary', array(
             'cashFlowReportData' => $cashFlowReportData,
             'yearList' => $yearList,
             'year' => $year,
             'yearNow' => $yearNow,
-            'coas' => $coas,
         ));
     }
     
-    protected function saveToExcel($yearlyMaterialServiceUsageReportData, $inventoryCurrentStockData, $year, $yearNow, $monthNow) {
+    protected function saveToExcel($cashFlowReportData, $year, $yearNow) {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
 
         spl_autoload_unregister(array('YiiBase', 'autoload'));
         include_once Yii::getPathOfAlias('ext.phpexcel.Classes') . DIRECTORY_SEPARATOR . 'PHPExcel.php';
         spl_autoload_register(array('YiiBase', 'autoload'));
-        
-        $monthList = array(
-            1 => 'Jan',
-            2 => 'Feb',
-            3 => 'Mar',
-            4 => 'Apr',
-            5 => 'May',
-            6 => 'Jun',
-            7 => 'Jul',
-            8 => 'Aug',
-            9 => 'Sep',
-            10 => 'Oct',
-            11 => 'Nov',
-            12 => 'Dec',
-        );
-        
+                
         $objPHPExcel = new PHPExcel();
 
         $documentProperties = $objPHPExcel->getProperties();
         $documentProperties->setCreator('Raperind Motor');
-        $documentProperties->setTitle('Pemakaian Material Tahunan');
+        $documentProperties->setTitle('Cash Flow');
 
         $worksheet = $objPHPExcel->setActiveSheetIndex(0);
-        $worksheet->setTitle('Pemakaian Material Tahunan');
+        $worksheet->setTitle('Cash Flow');
 
-        $worksheet->mergeCells('A1:Z1');
-        $worksheet->mergeCells('A2:Z2');
-        $worksheet->mergeCells('A3:Z3');
-        $worksheet->getStyle('A1:AZ6')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $worksheet->getStyle('A1:AZ6')->getFont()->setBold(true);
+        $worksheet->mergeCells('A1:B1');
+        $worksheet->mergeCells('A2:B2');
+        $worksheet->mergeCells('A3:B3');
+        
+        $worksheet->getStyle('A1:A3')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('A1:A3')->getFont()->setBold(true);
 
         $worksheet->setCellValue('A1', 'Raperind Motor ');
-        $worksheet->setCellValue('A2', 'Pemakaian Material Tahunan');
+        $worksheet->setCellValue('A2', 'Cash Flow');
         $worksheet->setCellValue('A3', 'Periode Tahun: ' . $year);
         
-        $worksheet->setCellValue('A5', 'No');
-        $worksheet->setCellValue('B5', 'ID');
-        $worksheet->setCellValue('C5', 'Code');
-        $worksheet->setCellValue('D5', 'Name');
-        $worksheet->setCellValue('E5', 'Brand');
-        $worksheet->setCellValue('F5', 'Category');
-        $worksheet->setCellValue('G5', 'Satuan');
-        $columnCounter = 'H';
-        for ($month = 1; $month <= 12; $month++) {
-            $worksheet->setCellValue("{$columnCounter}5", $monthList[$month]);
-            $columnCounter++;
-        }
-        $worksheet->setCellValue("{$columnCounter}5", 'Total');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Rata2 per Bulan');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Pakai Min');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Pakai Max');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Pakai Median');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Posisi Stok');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Minimum Stok');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Target Stok');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Stock Order Plan');
-        $columnCounter++;
+        $operationalSum = $cashFlowReportData['Laba Bersih'] + $cashFlowReportData['Operasional'];
+        $worksheet->getStyle('A5')->getFont()->setBold(true);
+        $worksheet->setCellValue('A5', 'AKTIVITAS OPERASIONAL');
+        $worksheet->setCellValue('A6', 'Laba Bersih');
+        $worksheet->setCellValue('B6', $cashFlowReportData['Laba Bersih']);
+        $worksheet->setCellValue('A7', 'Penyesuaian non-kas & perubahan modal kerja');
+        $worksheet->setCellValue('B7', $cashFlowReportData['Operasional']);
+        $worksheet->getStyle('A8:B8')->getFont()->setBold(true);
+        $worksheet->setCellValue('A8', 'Kas Bersih dari aktivitas Operasional');
+        $worksheet->setCellValue('B8', $operationalSum);
         
-        $worksheet->getStyle("A5:{$columnCounter}5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
-        $worksheet->getStyle("A5:{$columnCounter}5")->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $investmentSum = $cashFlowReportData['Investasi']; 
+        $worksheet->getStyle('A10')->getFont()->setBold(true);
+        $worksheet->setCellValue('A10', 'AKTIVITAS INVESTASI');
+        $worksheet->setCellValue('A11', 'Perolehan Aset Tetap (capex)');
+        $worksheet->setCellValue('B11', $cashFlowReportData['Investasi']);
+        $worksheet->getStyle('A12:B12')->getFont()->setBold(true);
+        $worksheet->setCellValue('A12', 'Kas Bersih dari aktivitas Investasi');
+        $worksheet->setCellValue('B12', $investmentSum);
 
-        $counter = 6;
-        $ordinal = 0;
+        $financingSum = $cashFlowReportData['Pendanaan'] + $cashFlowReportData['Saldo Laba'];
+        $worksheet->getStyle('A14')->getFont()->setBold(true);
+        $worksheet->setCellValue('A14', 'AKTIVITAS PENDANAAN');
+        $worksheet->setCellValue('A15', 'Perubahan Pinjaman KMK & pemegang saham');
+        $worksheet->setCellValue('B15', $cashFlowReportData['Pendanaan']);
+        $worksheet->setCellValue('A16', 'Dividen dibayar');
+        $worksheet->setCellValue('B16', $cashFlowReportData['Saldo Laba']);
+        $worksheet->getStyle('A17:B17')->getFont()->setBold(true);
+        $worksheet->setCellValue('A17', 'Kas Bersih dari aktivitas Pendanaan');
+        $worksheet->setCellValue('B17', $financingSum);
         
-        $maxMonthNum = (int) $year === (int) $yearNow ? $monthNow : 12;
-        foreach ($yearlyMaterialServiceUsageReportData as $productId => $yearlyMaterialServiceUsageReportDataItem) {
-            $worksheet->getStyle("G{$counter}:Z{$counter}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
-
-            $worksheet->setCellValue("A{$counter}", ++$ordinal);
-            $worksheet->setCellValue("B{$counter}", $yearlyMaterialServiceUsageReportDataItem['product_id']);
-            $worksheet->setCellValue("C{$counter}", $yearlyMaterialServiceUsageReportDataItem['product_code']);
-            $worksheet->setCellValue("D{$counter}", $yearlyMaterialServiceUsageReportDataItem['product_name']);
-            $worksheet->setCellValue("E{$counter}", $yearlyMaterialServiceUsageReportDataItem['brand_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_brand_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_brand_series_name']);
-            $worksheet->setCellValue("F{$counter}", $yearlyMaterialServiceUsageReportDataItem['master_category_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_master_category_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_category_name']);
-            $worksheet->setCellValue("G{$counter}", $yearlyMaterialServiceUsageReportDataItem['unit_name']);
-            
-            $materialTotals = array();
-            $columnCounter = 'H';
-            
-            for ($month = 1; $month <= 12; $month++) {
-                $materialTotal = isset($yearlyMaterialServiceUsageReportDataItem['totals'][$month]) ? $yearlyMaterialServiceUsageReportDataItem['totals'][$month] : '0.00';
-                $worksheet->setCellValue("{$columnCounter}{$counter}", $month <= $maxMonthNum ? $materialTotal : '');
-                $columnCounter++;
-                $materialTotals[] = $materialTotal;
-            }
-            $materialTotalSum = array_sum($materialTotals);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialTotalSum);
-            $columnCounter++;
-            $materialMean = $materialTotalSum / $maxMonthNum;
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMean);
-            $columnCounter++;
-            $materialMinAmount = min($materialTotals);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMinAmount);
-            $columnCounter++;
-            $materialMaxAmount = max($materialTotals);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMaxAmount);
-            $columnCounter++;
-            sort($materialTotals);
-            $materialMedian = ($materialTotals[5] + $materialTotals[6]) / 2; 
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMedian);
-            $columnCounter++;
-            $quantityStock = isset($inventoryCurrentStockData[$productId]) ? $inventoryCurrentStockData[$productId] : '0.00';
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $quantityStock);
-            $columnCounter++;
-            $product = Product::model()->findByPk($productId);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $product->minimum_stock);
-            $columnCounter++;
-            $worksheet->setCellValue("{$columnCounter}{$counter}", round($materialMedian, 0));
-            $columnCounter++;
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $product->minimum_stock - $quantityStock);
-            $columnCounter++;
-            
-            $counter++;
-        }
-
-        for ($col = 'A'; $col !== 'AZ'; $col++) {
+        $netCashSum = $operationalSum + $investmentSum + $financingSum;
+        $endCashAmount = $netCashSum - $cashFlowReportData['Kas']['beginning_balance'];
+        $cashAmountDifference = $endCashAmount - $cashFlowReportData['Kas']['ending_balance']; 
+        $worksheet->getStyle('A19:B19')->getFont()->setBold(true);
+        $worksheet->setCellValue('A19', 'KENAIKAN (PENURUNAN) KAS BERSIH');
+        $worksheet->setCellValue('B19', $netCashSum);
+        $worksheet->setCellValue('A20', 'Kas & setara kas awal tahun');
+        $worksheet->setCellValue('B20', $cashFlowReportData['Kas']['beginning_balance']);
+        $worksheet->setCellValue('A21', 'Kas & setara kas akhir (perhitungan)');
+        $worksheet->setCellValue('B21', $endCashAmount);
+        $worksheet->setCellValue('A22', 'Kas & setara kas menurut Neraca');
+        $worksheet->setCellValue('B22', $cashFlowReportData['Kas']['ending_balance']);
+        $worksheet->getStyle('A23:B23')->getFont()->setBold(true);
+        $worksheet->setCellValue('A23', 'CEK SILANG');
+        $worksheet->setCellValue('B23', $cashAmountDifference);
+        
+        for ($col = 'A'; $col !== 'Z'; $col++) {
             $objPHPExcel->getActiveSheet()
             ->getColumnDimension($col)
             ->setAutoSize(true);
@@ -258,7 +202,7 @@ class CashFlowController extends Controller {
         ob_end_clean();
 
         header('Content-type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="pemakaian_material_tahunan.xls"');
+        header('Content-Disposition: attachment;filename="cash_flow.xls"');
         header('Cache-Control: max-age=0');
 
         $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');

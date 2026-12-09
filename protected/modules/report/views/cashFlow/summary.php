@@ -60,7 +60,6 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                     <?php $this->renderPartial('_summary', array(
                         'cashFlowReportData' => $cashFlowReportData,
                         'year' => $year,
-                        'coas' => $coas,
                     )); ?>
                 </div>
                 <div class="clear"></div>
