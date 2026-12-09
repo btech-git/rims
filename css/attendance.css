@@ -1,0 +1,38 @@
+/* Mobile attendance page and HR attendance screens */
+.attendance-mobile { margin: 0; background: #eef1f5; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1d2733; }
+.att-header { background: #1f3a5f; color: #fff; padding: 12px 16px; font-size: 16px; letter-spacing: .5px; }
+.att-header a { color: #fff; text-decoration: underline; font-size: 14px; }
+.att-header-right { float: right; }
+.att-main { max-width: 480px; margin: 0 auto; padding: 12px; }
+.att-card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.att-error { color: #a12622; }
+.att-employee { text-align: center; }
+.att-name { font-size: 18px; font-weight: 600; }
+.att-meta { color: #5b6878; font-size: 13px; margin-top: 2px; }
+.att-clock { font-size: 40px; font-weight: 700; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.att-date { color: #5b6878; font-size: 14px; }
+.att-status { margin-top: 8px; font-size: 14px; }
+.att-camera { position: relative; background: #111; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 3; }
+.att-camera video, .att-camera img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-camera video { transform: scaleX(-1); }
+.att-camera-msg { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: #fff; padding: 0 16px; font-size: 14px; }
+.att-location { font-size: 13px; color: #5b6878; margin-top: 8px; }
+.att-message { border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 15px; }
+.att-message.att-ok { background: #e3f4e8; color: #1c6b34; }
+.att-message.att-err { background: #fbe6e5; color: #a12622; }
+.att-message.att-info { background: #e6eef9; color: #1f3a5f; }
+.att-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.att-btn { flex: 1 1 45%; border: 0; border-radius: 8px; padding: 16px 8px; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer; }
+.att-btn:disabled { opacity: .4; cursor: default; }
+.att-btn-in { background: #1c7c3c; }
+.att-btn-out { background: #b3541e; }
+.att-btn-retry { background: #5b6878; flex-basis: 100%; }
+.att-hint { font-size: 13px; color: #5b6878; text-align: center; }
+
+/* HR screens */
+.att-photo-pair { display: flex; flex-wrap: wrap; gap: 16px; }
+.att-photo-pair figure { margin: 0; }
+.att-photo-pair img { max-width: 320px; width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+.att-flag { color: #a12622; font-weight: 600; }
+.att-ok-text { color: #1c6b34; }
+.att-ref-camera video, .att-ref-camera img { max-width: 360px; width: 100%; border-radius: 4px; background: #111; }

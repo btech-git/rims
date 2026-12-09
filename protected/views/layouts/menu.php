@@ -760,6 +760,12 @@
                         'visible' => Yii::app()->user->checkAccess('employeeTimesheetCreate') || Yii::app()->user->checkAccess('employeeTimesheetEdit') || 
                             Yii::app()->user->checkAccess('employeeTimesheetView')
                     ),
+                    array(
+                        'label' => 'Log Absensi HP (Foto & GPS)', 
+                        'url' => array('/master/attendanceLog/admin'), 
+                        'visible' => Yii::app()->user->checkAccess('employeeTimesheetCreate') || Yii::app()->user->checkAccess('employeeTimesheetEdit') || 
+                            Yii::app()->user->checkAccess('employeeTimesheetView')
+                    ),
                     array('label' => 'REPORT', 'url' => array('#'), 'itemOptions' => array(
                         'class' => 'title', 
                         'style' => 'text-decoration: underline'

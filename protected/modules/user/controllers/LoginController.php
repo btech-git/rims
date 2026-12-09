@@ -26,6 +26,12 @@ class LoginController extends Controller {
                     $userIpAddress->user_id = $user === null ? null : $user->id;
                     $userIpAddress->save();
 
+                    // Employees opening the attendance page are sent back to it after login.
+                    $returnUrl = Yii::app()->user->returnUrl;
+                    if (is_string($returnUrl) && stripos($returnUrl, 'attendanceClock') !== false) {
+                        $this->redirect($returnUrl);
+                    }
+
                     $this->redirect(array('/site/index'));
 
 //                    if (Yii::app()->user->returnUrl == '/index.php') {
