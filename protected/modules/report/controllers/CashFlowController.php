@@ -1,16 +1,42 @@
 <?php
 
+/**
+ * Laporan Arus Kas (Cash Flow Statement), metode tidak langsung (indirect method).
+ *
+ * Built entirely from the accounting journal (JurnalUmum). Each COA is assigned to a
+ * cash flow activity through its sub category's cashflow_position:
+ *   - Kas          : cash & cash equivalent accounts
+ *   - Laba Bersih  : profit & loss accounts (summed into net profit)
+ *   - Operasional  : working capital / non-cash operating accounts
+ *   - Investasi    : fixed asset & investment accounts
+ *   - Pendanaan    : loans and shareholder equity
+ *   - Saldo Laba   : retained earnings (dividends), shown under financing
+ *
+ * For every non-cash account the cash effect of the period is (credit - debit): an asset that
+ * grows (net debit) consumed cash, a liability/equity that grows (net credit) provided cash.
+ * Net profit is likewise (credit - debit) over the Laba Bersih accounts. Because every journal
+ * balances, the total equals the change of the Kas accounts (debit - credit); any difference is
+ * shown as "Selisih" together with the accounts that are not mapped yet.
+ */
 class CashFlowController extends Controller {
+
+    public $layout = '//layouts/column1';
+
+    public static $activityLabels = array(
+        'Operasional' => 'AKTIVITAS OPERASIONAL',
+        'Investasi' => 'AKTIVITAS INVESTASI',
+        'Pendanaan' => 'AKTIVITAS PENDANAAN',
+    );
 
     public function filters() {
         return array(
-//            'access',
+            'access',
         );
     }
 
     public function filterAccess($filterChain) {
         if ($filterChain->action->id === 'summary') {
-            if (!(Yii::app()->user->checkAccess('yearlyMaterialServiceUsageReport'))) {
+            if (!(Yii::app()->user->checkAccess('director'))) {
                 $this->redirect(array('/site/login'));
             }
         }
@@ -21,244 +47,215 @@ class CashFlowController extends Controller {
     public function actionSummary() {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
-        
-        $yearNow = date('Y');
-        $year = (isset($_GET['Year'])) ? $_GET['Year'] : $yearNow;
-        
-        $startDate = $year . '-01-01';
-        $endDate = $year . '-12-31';
-        
-        $coas = Coa::model()->findAll(array(
-            'with' => 'coaSubCategory', 
-            'condition' => 'coaSubCategory.cashflow_position IS NOT NULL', 
-            'order' => 'coaSubCategory.cashflow_position ASC, t.code ASC',
-        )); 
-        
-        $coaIds = array_map(function($coa) { return $coa->id; }, $coas);
-        $workingSheetBeginningBalances = JurnalUmum::getWorkingSheetBeginningBalances($coaIds, $startDate);
-        $workingSheetBalances = JurnalUmum::getWorkingSheetBalances($coaIds, $startDate, $endDate);
-        
-        $workingSheetReportData = array();
-        
-        foreach ($coas as $coa) {
-            $workingSheetReportData[$coa->id]['cashflow_position'] = $coa->coaSubCategory->cashflow_position;
-            $workingSheetReportData[$coa->id]['beginning_balance'] = '0.00';
-            $workingSheetReportData[$coa->id]['debit_total'] = '0.00';
-            $workingSheetReportData[$coa->id]['credit_total'] = '0.00';
-            $workingSheetReportData[$coa->id]['positive_debit_total'] = '0.00';
-            $workingSheetReportData[$coa->id]['positive_credit_total'] = '0.00';
-            $workingSheetReportData[$coa->id]['ending_balance'] = '0.00';
-            $workingSheetReportData[$coa->id]['balance_difference'] = '0.00';
-            $workingSheetReportData[$coa->id]['profit_loss_balance'] = '0.00';
-        }
-        
-        foreach ($workingSheetBeginningBalances as $workingSheetBeginningBalanceItem) {
-            if ($workingSheetReportData[$workingSheetBeginningBalanceItem['coa_id']]['cashflow_position'] !== 'Laba Bersih') {
-                $workingSheetReportData[$workingSheetBeginningBalanceItem['coa_id']]['beginning_balance'] = $workingSheetBeginningBalanceItem['beginning_balance'];
-            }
-        }
-        
-        foreach ($workingSheetBalances as $workingSheetBalanceItem) {
-            $workingSheetReportData[$workingSheetBalanceItem['coa_id']]['debit_total'] = $workingSheetBalanceItem['debit_total'];
-            $workingSheetReportData[$workingSheetBalanceItem['coa_id']]['credit_total'] = $workingSheetBalanceItem['credit_total'];
-        }
-        
-        foreach ($coas as $coa) {
-            $workingSheetReportData[$coa->id]['positive_debit_total'] = abs($workingSheetReportData[$coa->id]['debit_total']);
-            $workingSheetReportData[$coa->id]['positive_credit_total'] = abs($workingSheetReportData[$coa->id]['credit_total']);
-            $workingSheetReportData[$coa->id]['ending_balance'] = $workingSheetReportData[$coa->id]['beginning_balance'] + $workingSheetReportData[$coa->id]['debit_total'] + $workingSheetReportData[$coa->id]['credit_total'];
-            if ($workingSheetReportData[$coa->id]['cashflow_position'] !== 'Laba Bersih') {
-                $workingSheetReportData[$coa->id]['balance_difference'] = $workingSheetReportData[$coa->id]['ending_balance'] - $workingSheetReportData[$coa->id]['beginning_balance'];
-            }
-            if ($workingSheetReportData[$coa->id]['cashflow_position'] === 'Laba Bersih') {
-                $workingSheetReportData[$coa->id]['profit_loss_balance'] = $workingSheetReportData[$coa->id]['positive_credit_total'] - $workingSheetReportData[$coa->id]['positive_debit_total'];
-            }
-        }
-        
-        $cashFlowReportData = array();
-        
-        foreach ($workingSheetReportData as $coaId => $workingSheetReportDataItem) {
-            if (!isset($cashFlowReportData[$workingSheetReportDataItem['cashflow_position']])) {
-                if ($workingSheetReportDataItem['cashflow_position'] === 'Kas') {
-                    $cashFlowReportData[$workingSheetReportDataItem['cashflow_position']]['beginning_balance'] = '0.00';
-                    $cashFlowReportData[$workingSheetReportDataItem['cashflow_position']]['ending_balance'] = '0.00';
-                } else {
-                    $cashFlowReportData[$workingSheetReportDataItem['cashflow_position']] = '0.00';
-                }
-            }
-            
-            if ($workingSheetReportDataItem['cashflow_position'] === 'Kas') {
-                $cashFlowReportData[$workingSheetReportDataItem['cashflow_position']]['beginning_balance'] += $workingSheetReportDataItem['beginning_balance'];
-                $cashFlowReportData[$workingSheetReportDataItem['cashflow_position']]['ending_balance'] += $workingSheetReportDataItem['ending_balance'];
-            } else {
-                $field = $workingSheetReportDataItem['cashflow_position'] === 'Laba Bersih' ? 'profit_loss_balance' : 'balance_difference';
 
-                $cashFlowReportData[$workingSheetReportDataItem['cashflow_position']] += $workingSheetReportDataItem[$field];
-            }
-        }
-
-        $yearList = array();
-        for ($y = $yearNow - 4; $y <= $yearNow; $y++) {
-            $yearList[$y] = $y;
-        }
-        
         if (isset($_GET['ResetFilter'])) {
             $this->redirect(array('summary'));
         }
-        
-//        if (isset($_GET['SaveExcel'])) {
-//            $this->saveToExcel($workingSheetReportData, $inventoryCurrentStockData, $year, $yearNow, $monthNow);
-//        }
-        
+
+        $branchId = (isset($_GET['BranchId'])) ? $_GET['BranchId'] : '';
+        $startDate = (isset($_GET['StartDate']) && $this->isValidDate($_GET['StartDate'])) ? $_GET['StartDate'] : date('Y-m-01');
+        $endDate = (isset($_GET['EndDate']) && $this->isValidDate($_GET['EndDate'])) ? $_GET['EndDate'] : date('Y-m-d');
+        if ($startDate > $endDate) {
+            list($startDate, $endDate) = array($endDate, $startDate);
+        }
+        if ($startDate < AppParam::BEGINNING_TRANSACTION_DATE) {
+            $startDate = AppParam::BEGINNING_TRANSACTION_DATE;
+        }
+
+        $cashFlowReportData = self::getCashFlowReportData($startDate, $endDate, $branchId);
+
+        if (isset($_GET['SaveExcel'])) {
+            $this->saveToExcel($cashFlowReportData, $startDate, $endDate, $branchId);
+        }
+
         $this->render('summary', array(
             'cashFlowReportData' => $cashFlowReportData,
-            'yearList' => $yearList,
-            'year' => $year,
-            'yearNow' => $yearNow,
-            'coas' => $coas,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'branchId' => $branchId,
         ));
     }
-    
-    protected function saveToExcel($yearlyMaterialServiceUsageReportData, $inventoryCurrentStockData, $year, $yearNow, $monthNow) {
+
+    protected function isValidDate($date) {
+        $dateTime = DateTime::createFromFormat('Y-m-d', $date);
+        return $dateTime !== false && $dateTime->format('Y-m-d') === $date;
+    }
+
+    public static function getCashFlowReportData($startDate, $endDate, $branchId) {
+        $movements = JurnalUmum::getCashFlowMovements($startDate, $endDate, $branchId);
+
+        $data = array(
+            'net_profit' => 0,
+            'activities' => array('Operasional' => array(), 'Investasi' => array(), 'Pendanaan' => array()),
+            'activity_totals' => array('Operasional' => 0, 'Investasi' => 0, 'Pendanaan' => 0),
+            'cash_accounts' => array(),
+            'cash_beginning' => 0,
+            'cash_ending' => 0,
+            'unmapped' => array(),
+            'unmapped_total' => 0,
+        );
+
+        foreach ($movements as $row) {
+            $debit = (float) $row['debit'];
+            $credit = (float) $row['credit'];
+            $position = $row['cashflow_position'];
+
+            if ($position === 'Kas') {
+                $beginning = (float) $row['beginning_debit'] - (float) $row['beginning_credit'];
+                $ending = $beginning + $debit - $credit;
+                if (round($beginning, 2) == 0 && round($ending, 2) == 0) {
+                    continue;
+                }
+                $data['cash_accounts'][] = array(
+                    'coa_id' => $row['coa_id'],
+                    'code' => $row['coa_code'],
+                    'name' => $row['coa_name'],
+                    'beginning' => $beginning,
+                    'ending' => $ending,
+                );
+                $data['cash_beginning'] += $beginning;
+                $data['cash_ending'] += $ending;
+                continue;
+            }
+
+            $amount = $credit - $debit;
+            if (round($amount, 2) == 0) {
+                continue;
+            }
+
+            if ($position === 'Laba Bersih') {
+                $data['net_profit'] += $amount;
+                continue;
+            }
+
+            $item = array(
+                'coa_id' => $row['coa_id'],
+                'code' => $row['coa_code'],
+                'name' => $row['coa_name'],
+                'position' => $position,
+                'amount' => $amount,
+            );
+
+            if ($position === 'Operasional' || $position === 'Investasi') {
+                $activity = $position;
+            } else if ($position === 'Pendanaan' || $position === 'Saldo Laba') {
+                $activity = 'Pendanaan';
+            } else {
+                $data['unmapped'][] = $item;
+                $data['unmapped_total'] += $amount;
+                continue;
+            }
+
+            $data['activities'][$activity][] = $item;
+            $data['activity_totals'][$activity] += $amount;
+        }
+
+        $data['activity_totals']['Operasional'] += $data['net_profit'];
+        $data['net_cash_change'] = array_sum($data['activity_totals']);
+        $data['cash_ending_calculated'] = $data['cash_beginning'] + $data['net_cash_change'];
+        $data['difference'] = $data['cash_ending_calculated'] - $data['cash_ending'];
+
+        return $data;
+    }
+
+    protected function saveToExcel($data, $startDate, $endDate, $branchId) {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
+
+        $startDateString = Yii::app()->dateFormatter->format('d MMMM yyyy', $startDate);
+        $endDateString = Yii::app()->dateFormatter->format('d MMMM yyyy', $endDate);
 
         spl_autoload_unregister(array('YiiBase', 'autoload'));
         include_once Yii::getPathOfAlias('ext.phpexcel.Classes') . DIRECTORY_SEPARATOR . 'PHPExcel.php';
         spl_autoload_register(array('YiiBase', 'autoload'));
-        
-        $monthList = array(
-            1 => 'Jan',
-            2 => 'Feb',
-            3 => 'Mar',
-            4 => 'Apr',
-            5 => 'May',
-            6 => 'Jun',
-            7 => 'Jul',
-            8 => 'Aug',
-            9 => 'Sep',
-            10 => 'Oct',
-            11 => 'Nov',
-            12 => 'Dec',
-        );
-        
+
         $objPHPExcel = new PHPExcel();
 
         $documentProperties = $objPHPExcel->getProperties();
         $documentProperties->setCreator('Raperind Motor');
-        $documentProperties->setTitle('Pemakaian Material Tahunan');
+        $documentProperties->setTitle('Laporan Arus Kas');
 
         $worksheet = $objPHPExcel->setActiveSheetIndex(0);
-        $worksheet->setTitle('Pemakaian Material Tahunan');
+        $worksheet->setTitle('Arus Kas');
 
-        $worksheet->mergeCells('A1:Z1');
-        $worksheet->mergeCells('A2:Z2');
-        $worksheet->mergeCells('A3:Z3');
-        $worksheet->getStyle('A1:AZ6')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $worksheet->getStyle('A1:AZ6')->getFont()->setBold(true);
+        $worksheet->mergeCells('A1:C1');
+        $worksheet->mergeCells('A2:C2');
+        $worksheet->mergeCells('A3:C3');
+        $worksheet->getStyle('A1:C3')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('A1:C3')->getFont()->setBold(true);
 
-        $worksheet->setCellValue('A1', 'Raperind Motor ');
-        $worksheet->setCellValue('A2', 'Pemakaian Material Tahunan');
-        $worksheet->setCellValue('A3', 'Periode Tahun: ' . $year);
-        
-        $worksheet->setCellValue('A5', 'No');
-        $worksheet->setCellValue('B5', 'ID');
-        $worksheet->setCellValue('C5', 'Code');
-        $worksheet->setCellValue('D5', 'Name');
-        $worksheet->setCellValue('E5', 'Brand');
-        $worksheet->setCellValue('F5', 'Category');
-        $worksheet->setCellValue('G5', 'Satuan');
-        $columnCounter = 'H';
-        for ($month = 1; $month <= 12; $month++) {
-            $worksheet->setCellValue("{$columnCounter}5", $monthList[$month]);
-            $columnCounter++;
-        }
-        $worksheet->setCellValue("{$columnCounter}5", 'Total');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Rata2 per Bulan');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Pakai Min');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Pakai Max');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Pakai Median');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Posisi Stok');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Minimum Stok');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Target Stok');
-        $columnCounter++;
-        $worksheet->setCellValue("{$columnCounter}5", 'Stock Order Plan');
-        $columnCounter++;
-        
-        $worksheet->getStyle("A5:{$columnCounter}5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
-        $worksheet->getStyle("A5:{$columnCounter}5")->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $branch = Branch::model()->findByPk($branchId);
+        $worksheet->setCellValue('A1', 'Raperind Motor ' . ($branch === null ? '' : $branch->name));
+        $worksheet->setCellValue('A2', 'Laporan Arus Kas (Metode Tidak Langsung)');
+        $worksheet->setCellValue('A3', $startDateString . ' - ' . $endDateString);
 
-        $counter = 6;
-        $ordinal = 0;
-        
-        $maxMonthNum = (int) $year === (int) $yearNow ? $monthNow : 12;
-        foreach ($yearlyMaterialServiceUsageReportData as $productId => $yearlyMaterialServiceUsageReportDataItem) {
-            $worksheet->getStyle("G{$counter}:Z{$counter}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
-
-            $worksheet->setCellValue("A{$counter}", ++$ordinal);
-            $worksheet->setCellValue("B{$counter}", $yearlyMaterialServiceUsageReportDataItem['product_id']);
-            $worksheet->setCellValue("C{$counter}", $yearlyMaterialServiceUsageReportDataItem['product_code']);
-            $worksheet->setCellValue("D{$counter}", $yearlyMaterialServiceUsageReportDataItem['product_name']);
-            $worksheet->setCellValue("E{$counter}", $yearlyMaterialServiceUsageReportDataItem['brand_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_brand_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_brand_series_name']);
-            $worksheet->setCellValue("F{$counter}", $yearlyMaterialServiceUsageReportDataItem['master_category_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_master_category_name'] . ' - ' . $yearlyMaterialServiceUsageReportDataItem['sub_category_name']);
-            $worksheet->setCellValue("G{$counter}", $yearlyMaterialServiceUsageReportDataItem['unit_name']);
-            
-            $materialTotals = array();
-            $columnCounter = 'H';
-            
-            for ($month = 1; $month <= 12; $month++) {
-                $materialTotal = isset($yearlyMaterialServiceUsageReportDataItem['totals'][$month]) ? $yearlyMaterialServiceUsageReportDataItem['totals'][$month] : '0.00';
-                $worksheet->setCellValue("{$columnCounter}{$counter}", $month <= $maxMonthNum ? $materialTotal : '');
-                $columnCounter++;
-                $materialTotals[] = $materialTotal;
+        $counter = 5;
+        $writeRow = function($code, $name, $amount, $bold = false) use ($worksheet, &$counter) {
+            $worksheet->setCellValue("A{$counter}", $code);
+            $worksheet->setCellValue("B{$counter}", $name);
+            if ($amount !== null) {
+                $worksheet->setCellValue("C{$counter}", round($amount, 2));
+                $worksheet->getStyle("C{$counter}")->getNumberFormat()->setFormatCode('#,##0.00;[Red]-#,##0.00');
             }
-            $materialTotalSum = array_sum($materialTotals);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialTotalSum);
-            $columnCounter++;
-            $materialMean = $materialTotalSum / $maxMonthNum;
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMean);
-            $columnCounter++;
-            $materialMinAmount = min($materialTotals);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMinAmount);
-            $columnCounter++;
-            $materialMaxAmount = max($materialTotals);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMaxAmount);
-            $columnCounter++;
-            sort($materialTotals);
-            $materialMedian = ($materialTotals[5] + $materialTotals[6]) / 2; 
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $materialMedian);
-            $columnCounter++;
-            $quantityStock = isset($inventoryCurrentStockData[$productId]) ? $inventoryCurrentStockData[$productId] : '0.00';
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $quantityStock);
-            $columnCounter++;
-            $product = Product::model()->findByPk($productId);
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $product->minimum_stock);
-            $columnCounter++;
-            $worksheet->setCellValue("{$columnCounter}{$counter}", round($materialMedian, 0));
-            $columnCounter++;
-            $worksheet->setCellValue("{$columnCounter}{$counter}", $product->minimum_stock - $quantityStock);
-            $columnCounter++;
-            
+            if ($bold) {
+                $worksheet->getStyle("A{$counter}:C{$counter}")->getFont()->setBold(true);
+            }
+            $counter++;
+        };
+
+        foreach (self::$activityLabels as $activity => $label) {
+            $writeRow('', $label, null, true);
+            if ($activity === 'Operasional') {
+                $writeRow('', 'Laba (Rugi) Bersih', $data['net_profit']);
+                if (!empty($data['activities'][$activity])) {
+                    $writeRow('', 'Penyesuaian non-kas & perubahan modal kerja:', null);
+                }
+            }
+            foreach ($data['activities'][$activity] as $item) {
+                $writeRow($item['code'], $item['name'], $item['amount']);
+            }
+            $writeRow('', 'Kas Bersih dari ' . ucwords(strtolower($label)), $data['activity_totals'][$activity], true);
             $counter++;
         }
 
-        for ($col = 'A'; $col !== 'AZ'; $col++) {
-            $objPHPExcel->getActiveSheet()
-            ->getColumnDimension($col)
-            ->setAutoSize(true);
+        $writeRow('', 'KENAIKAN (PENURUNAN) KAS BERSIH', $data['net_cash_change'], true);
+        $writeRow('', 'Kas & setara kas awal periode', $data['cash_beginning']);
+        $writeRow('', 'Kas & setara kas akhir periode (perhitungan)', $data['cash_ending_calculated'], true);
+        $writeRow('', 'Kas & setara kas akhir periode (buku besar)', $data['cash_ending']);
+        $writeRow('', 'Selisih', $data['difference'], true);
+        $counter++;
+
+        $writeRow('', 'RINCIAN KAS & SETARA KAS', null, true);
+        $worksheet->setCellValue("C{$counter}", 'Saldo Awal');
+        $worksheet->setCellValue("D{$counter}", 'Saldo Akhir');
+        $worksheet->getStyle("A{$counter}:D{$counter}")->getFont()->setBold(true);
+        $counter++;
+        foreach ($data['cash_accounts'] as $item) {
+            $worksheet->setCellValue("A{$counter}", $item['code']);
+            $worksheet->setCellValue("B{$counter}", $item['name']);
+            $worksheet->setCellValue("C{$counter}", round($item['beginning'], 2));
+            $worksheet->setCellValue("D{$counter}", round($item['ending'], 2));
+            $worksheet->getStyle("C{$counter}:D{$counter}")->getNumberFormat()->setFormatCode('#,##0.00;[Red]-#,##0.00');
+            $counter++;
+        }
+
+        if (!empty($data['unmapped'])) {
+            $counter++;
+            $writeRow('', 'AKUN BELUM DIPETAKAN KE POSISI CASHFLOW (penyebab selisih)', null, true);
+            foreach ($data['unmapped'] as $item) {
+                $writeRow($item['code'], $item['name'], $item['amount']);
+            }
+            $writeRow('', 'Total', $data['unmapped_total'], true);
+        }
+
+        foreach (array('A', 'B', 'C', 'D') as $col) {
+            $worksheet->getColumnDimension($col)->setAutoSize(true);
         }
 
         ob_end_clean();
 
         header('Content-type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="pemakaian_material_tahunan.xls"');
+        header('Content-Disposition: attachment;filename="laporan_arus_kas.xls"');
         header('Cache-Control: max-age=0');
 
         $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
