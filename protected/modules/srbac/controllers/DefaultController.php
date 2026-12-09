@@ -8,6 +8,6 @@ class DefaultController extends CController {
    */
 	public function actionIndex() {
 		//$this->render('index');
-    $this->redirect(array('authitem/frontpage'));
+    $this->redirect(array('authitem/frontPage'));
 	}
  }

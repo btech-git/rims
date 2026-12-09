@@ -448,7 +448,7 @@ class AssetManagementController extends Controller {
     }
 
     public function loadModelSale($id) {
-        $model = AssetSaleHeader::model()->findByPk($id);
+        $model = AssetSale::model()->findByPk($id);
 
         if ($model === null) {
             throw new CHttpException(404, 'The requested page does not exist.');

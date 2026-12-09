@@ -32,7 +32,7 @@ class PayableIncomingDueController extends Controller {
         $payableIncomingDueDate = TransactionReceiveItem::getPayableIncomingDueDate($supplierName, $startDate, $endDate, $supplierPaymentTerm, $startDueDate, $endDueDate);
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {

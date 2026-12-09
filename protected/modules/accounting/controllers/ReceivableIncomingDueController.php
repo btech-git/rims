@@ -32,7 +32,7 @@ class ReceivableIncomingDueController extends Controller {
         $receivableIncomingDueDate = InvoiceHeader::getReceivableIncomingDueDate($customerName, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate);
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {

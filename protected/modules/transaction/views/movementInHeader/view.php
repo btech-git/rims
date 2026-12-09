@@ -131,7 +131,7 @@ $this->menu = array(
                 $requestNumber = CHTml::link($receive->purchaseOrder->purchase_order_no, array("/transaction/transactionPurchaseOrder/show", "id" => $receive->purchase_order_id), array('target' => 'blank'));
             } elseif ($receive->request_type == "Consignment In") {
                 $type = "Consignment In";
-                $requestNumber = CHTml::link($receive->consignmentIn->consignment_in_number, array("/transaction/consignmentIn/show", "id" => $receive->consignment_in_id), array('target' => 'blank'));
+                $requestNumber = CHTml::link($receive->consignmentIn->consignment_in_number, array("/transaction/consignmentInHeader/view", "id" => $receive->consignment_in_id), array('target' => 'blank'));
             }
         }
         ?>
@@ -186,7 +186,7 @@ $this->menu = array(
                     </div>
                     
                     <div class="small-9 columns">
-                        <label for=""><?php echo $model->return_item_id != "" ? CHTml::link($model->returnItem->return_item_no, array("/transaction/transactionReturnItem/show", "id" => $model->return_item_id), array('target' => 'blank')) : ""; ?></label>
+                        <label for=""><?php echo $model->return_item_id != "" ? CHTml::link($model->returnItem->return_item_no, array("/transaction/transactionReturnItem/view", "id" => $model->return_item_id), array('target' => 'blank')) : ""; ?></label>
                  <!--  <input type="text" id="right-label" value="<?php //echo $movementType;  ?>" readonly="true"> -->
                     </div>
                 </div>

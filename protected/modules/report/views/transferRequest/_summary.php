@@ -56,7 +56,7 @@ Yii::app()->clientScript->registerCss('_report', '
         <tr class="items1">
             <td class="width1-1">
                 <?php echo CHtml::link(CHtml::encode($header->transfer_request_no), array(
-                    "/transaction/transactionTransferRequest/view", 
+                    "/transaction/transferRequest/view", 
                     "id"=>$header->id
                 ), array("target" => "_blank")); ?>
             </td>

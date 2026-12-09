@@ -69,7 +69,7 @@
             array(
                 'header'=>'Transaction #',
                 'name'=>'transaction_number', 
-                'value'=>'CHtml::link($data->transaction_number, array("/frontDesk/registrationTransaction/show", "id"=>$data->id))', 
+                'value'=>'CHtml::link($data->transaction_number, array("/frontDesk/registrationTransaction/view", "id"=>$data->id))', 
                 'type'=>'raw'
             ),
             array(

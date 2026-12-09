@@ -48,7 +48,7 @@
                     <tr class="items1">
                         <td><?php echo $runningNumber; ?></td>
                         <td>
-                            <?php echo CHtml::link(CHtml::value($detail, 'paymentOut.payment_number'), Yii::app()->createUrl("accounting/payOut/show", array(
+                            <?php echo CHtml::link(CHtml::value($detail, 'paymentOut.payment_number'), Yii::app()->createUrl("accounting/paymentOut/show", array(
                                 "id" => $detail->payment_out_id
                             )), array('target' => '_blank'));?>
                         </td>

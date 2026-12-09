@@ -34,7 +34,7 @@
 	<div class="row buttons">
 		<?php //echo CHtml::submitButton($model->isNewRecord ? 'Create' : 'Save', array('class'=>'button cbutton')); ?>
 		<?php
-			echo CHtml::ajaxSubmitButton('Save',Yii::app()->createUrl("master/Unit/create"),array(
+			echo CHtml::ajaxSubmitButton('Save',Yii::app()->createUrl("master/unit/create"),array(
 			   'type'=>'POST',
 			   'dataType'=>'json',
 			   'success'=>'js:function(data){

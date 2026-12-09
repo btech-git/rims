@@ -161,3 +161,4 @@ $('.search-form form').submit(function(){
 <div id="price_div"></div>
 
 <?php $this->endWidget(); ?>
+*/ ?>
