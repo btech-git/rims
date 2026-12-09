@@ -80,7 +80,7 @@ class WorkOrderController extends Controller {
         }
         
         if (isset($_GET['SaveExcelOutstanding'])) {
-            $this->saveToExcelOutstanding($outstandingAllBranchWorkOrderData);
+            $this->saveToExcelOutstanding($outstandingAllBranchWorkOrderData, $startDate, $endDate);
         }
 
         $this->render('adminOutstanding', array(
