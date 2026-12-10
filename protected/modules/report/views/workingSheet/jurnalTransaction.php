@@ -17,6 +17,10 @@ Yii::app()->clientScript->registerCss('_report', '
     <div style="font-size: larger">Transaction Detail</div>
     <?php $coa = Coa::model()->findByAttributes(array('code' => $coaCode)); ?>
     <div style="font-size: larger"><?php echo CHtml::encode(CHtml::value($coa, 'codeName')); ?></div>
+    <?php $branch = Branch::model()->findByPk($branchId); ?>
+    <?php if ($branch !== null): ?>
+        <div><?php echo CHtml::encode($branch->name); ?></div>
+    <?php endif; ?>
     <div><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($startDate))); ?> - <?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
 </div>
 
@@ -34,6 +38,7 @@ Yii::app()->clientScript->registerCss('_report', '
     <?php echo CHtml::hiddenField('CoaCode', $coaCode); ?>
     <?php echo CHtml::hiddenField('StartDate', $startDate); ?>
     <?php echo CHtml::hiddenField('EndDate', $endDate); ?>
+    <?php echo CHtml::hiddenField('BranchId', $branchId); ?>
     <?php //echo CHtml::submitButton('Simpan ke Excel', array('name' => 'SaveToExcel')); ?>
 </div>
 
