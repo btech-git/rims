@@ -91,34 +91,36 @@ class WorkOrderExpenseOverviewController extends Controller {
 
         $worksheet->setCellValue('A5', 'Sub Pekerjaan #');
         $worksheet->setCellValue('B5', 'Tanggal');
-        $worksheet->setCellValue('C5', 'RG #');
         $worksheet->setCellValue('D5', 'Supplier');
-        $worksheet->setCellValue('E5', 'Pembuat');
-        $worksheet->setCellValue('F5', 'Note');
-        $worksheet->setCellValue('G5', 'Deskripsi');
-        $worksheet->setCellValue('H5', 'Memo');
-        $worksheet->setCellValue('I5', 'Amount');
+        $worksheet->setCellValue('C5', 'WO #');
+        $worksheet->setCellValue('E5', 'Invoice #');
+        $worksheet->setCellValue('F5', 'Tanggal Invoice');
+        $worksheet->setCellValue('G5', 'Payment Out #');
+        $worksheet->setCellValue('H5', 'Tanggal Payment');
+        $worksheet->setCellValue('I5', 'Tagih?');
 
         $worksheet->getStyle('A5:I5')->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
 
         $counter = 6;
         foreach ($dataProvider->data as $header) {
-            foreach ($header->workOrderExpenseDetails as $detail) {
-                $worksheet->setCellValue("A{$counter}", CHtml::value($header, 'transaction_number'));
-                $worksheet->setCellValue("B{$counter}", CHtml::value($header, 'transaction_date'));
-                $worksheet->setCellValue("C{$counter}", CHtml::value($header, 'registrationTransaction.transaction_number'));
-                $worksheet->setCellValue("D{$counter}", CHtml::value($header, 'supplier.name'));
-                $worksheet->setCellValue("E{$counter}", CHtml::value($header, 'user.username'));
-                $worksheet->setCellValue("F{$counter}", CHtml::value($header, 'note'));
-                $worksheet->setCellValue("G{$counter}", CHtml::value($detail, 'description'));
-                $worksheet->setCellValue("H{$counter}", CHtml::value($detail, 'memo'));
-                $worksheet->setCellValue("I{$counter}", CHtml::value($detail, 'amount'));
+            $invoiceHeader = InvoiceHeader::model()->findByAttributes(array(
+                'registration_transaction_id' => $header->registration_transaction_id,
+                'user_id_cancelled' => null,
+            ));
+            $worksheet->setCellValue("A{$counter}", CHtml::value($header, 'transaction_number'));
+            $worksheet->setCellValue("B{$counter}", CHtml::value($header, 'transaction_date'));
+            $worksheet->setCellValue("C{$counter}", CHtml::value($header, 'supplier.name'));
+            $worksheet->setCellValue("D{$counter}", CHtml::value($header, 'registrationTransaction.work_order_number'));
+            $worksheet->setCellValue("E{$counter}", CHtml::value($invoiceHeader, 'invoice_number'));
+            $worksheet->setCellValue("F{$counter}", empty($invoiceHeader) ? '' : CHtml::value($invoiceHeader, 'invoice_date'));
+            $worksheet->setCellValue("G{$counter}", CHtml::value($header, 'paymentNumberLists'));
+            $worksheet->setCellValue("H{$counter}", CHtml::value($header, 'paymentDateLists'));
+            $worksheet->setCellValue("I{$counter}", empty($invoiceHeader) ? '' : $invoiceHeader->is_sent_to_customer == 1 ? 'Sudah' : 'Belum');
 
-                $counter++;
-            }
+            $counter++;
         }
 
-        for ($col = 'A'; $col !== 'P'; $col++) {
+        for ($col = 'A'; $col !== 'Z'; $col++) {
             $objPHPExcel->getActiveSheet()
             ->getColumnDimension($col)
             ->setAutoSize(true);

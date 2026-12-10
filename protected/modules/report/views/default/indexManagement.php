@@ -241,18 +241,12 @@
                                         'visible' => Yii::app()->user->checkAccess('director'),
                                         // 'linkOptions' => array('target' => '_blank'), 
                                     ),
-                                    array(
-                                        'label' => 'Outstanding Sub Pekerjaan Luar', 
-                                        'url' => array('/report/outstandingWorkOrderExpense/summary'), 
-                                        'visible' => Yii::app()->user->checkAccess('director'),
-                                        // 'linkOptions' => array('target' => '_blank'), 
-                                    ),
-                                    array(
-                                        'label' => 'Sub Pekerjaan Luar Summary', 
-                                        'url' => array('/report/workOrderExpenseOverview/summary'), 
-                                        'visible' => Yii::app()->user->checkAccess('director'),
-                                        // 'linkOptions' => array('target' => '_blank'), 
-                                    ),
+//                                    array(
+//                                        'label' => 'Outstanding Sub Pekerjaan Luar', 
+//                                        'url' => array('/report/outstandingWorkOrderExpense/summary'), 
+//                                        'visible' => Yii::app()->user->checkAccess('director'),
+//                                        // 'linkOptions' => array('target' => '_blank'), 
+//                                    ),
                                     array(
                                         'label' => 'User Performance', 
                                         'url' => array('/report/transactionLogUserCounter/summary'), 
@@ -324,6 +318,12 @@
                                     array(
                                         'label' => 'Penyesuaian Stok Gudang', 
                                         'url' => array('/report/stockAdjustment/summary'), 
+                                        'visible' => Yii::app()->user->checkAccess('director'),
+                                        // 'linkOptions' => array('target' => '_blank'), 
+                                    ),
+                                    array(
+                                        'label' => 'Sub Pekerjaan Luar Summary', 
+                                        'url' => array('/report/workOrderExpenseOverview/summary'), 
                                         'visible' => Yii::app()->user->checkAccess('director'),
                                         // 'linkOptions' => array('target' => '_blank'), 
                                     ),
