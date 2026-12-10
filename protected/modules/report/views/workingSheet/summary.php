@@ -21,21 +21,20 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                     
                     <div class="row">
                         <div class="medium-6 columns">
-<!--                            <div class="field">
-                                <div class="row collapse">
-                                    <div class="small-4 columns">
-                                        <span class="prefix">Tahun</span>
-                                    </div>
-
-                                    <div class="small-8 columns">
-                                        <?php //echo CHtml::dropDownList('Year', $year, $yearList); ?>
-                                    </div>
-                                </div>
-                            </div>-->
                             <div class="field">
                                 <div class="row collapse">
                                     <div class="small-4 columns">
-                                        <span class="prefix">Tanggal </span>
+                                        <span class="prefix">Branch </span>
+                                    </div>
+                                    <div class="small-8 columns">
+                                        <?php echo CHtml::dropDownlist('BranchId', $branchId, CHtml::listData(Branch::model()->findAllbyAttributes(array('status' => 'Active')), 'id', 'name'), array('empty' => '-- All Branch --')); ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <div class="row collapse">
+                                    <div class="small-4 columns">
+                                        <span class="prefix">Periode </span>
                                     </div>
 
                                     <div class="small-4 columns">
@@ -71,6 +70,8 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                        <div class="medium-6 columns">
                             <div class="field">
                                 <div class="row collapse">
                                     <div class="small-4 columns">
@@ -78,19 +79,10 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                                     </div>
 
                                     <div class="small-8 columns">
-                                        <?php echo CHtml::dropDownList('CashflowPosition', $cashflowPosition, array(
-                                            'Saldo Laba' => 'Saldo Laba',
-                                            'Pendanaan' => 'Pendanaan',
-                                            'Operasional' => 'Operasional',
-                                            'Laba Bersih' => 'Laba Bersih',
-                                            'Kas' => 'Kas',
-                                            'Investasi' => 'Investasi',
-                                        ), array('empty' => '-- All --')); ?>
+                                        <?php echo CHtml::dropDownList('CashflowPosition', $cashflowPosition, WorkingSheetController::$cashflowPositionList, array('empty' => '-- All --')); ?>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="medium-6 columns">
                             <div class="field">
                                 <div class="row collapse">
                                     <div class="small-4 columns">
@@ -132,7 +124,7 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
 
                 <div class="relative">
                     <div class="reportDisplay">
-                        <?php $dataCount = count($coas); ?>
+                        <?php $dataCount = $workingSheetReportData['row_count']; ?>
                         <?php if ($dataCount > 0): ?>
                             <?php echo "Displaying 1-{$dataCount} of {$dataCount} result(s)."; ?>
                         <?php endif; ?>
@@ -140,10 +132,9 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                     
                     <?php $this->renderPartial('_summary', array(
                         'workingSheetReportData' => $workingSheetReportData,
-//                        'year' => $year,
                         'startDate' => $startDate,
                         'endDate' => $endDate,
-                        'coas' => $coas,
+                        'branchId' => $branchId,
                     )); ?>
                 </div>
                 <div class="clear"></div>

@@ -29,10 +29,14 @@ class WorkingSheetSummary extends CComponent {
         $this->dataProvider->criteria->order = 't.tanggal_transaksi ASC, t.kode_transaksi ASC';
     }
 
-    public function setupFilter($startDate, $endDate, $coaCode) {
+    public function setupFilter($startDate, $endDate, $coaCode, $branchId = '') {
         $this->dataProvider->criteria->addCondition("t.tanggal_transaksi BETWEEN :start_date AND :end_date AND t.is_coa_category = 0");
         $this->dataProvider->criteria->params[':start_date'] = $startDate;
         $this->dataProvider->criteria->params[':end_date'] = $endDate;
         $this->dataProvider->criteria->compare('coa.code', $coaCode);
+        if (!empty($branchId)) {
+            $this->dataProvider->criteria->addCondition('t.branch_id = :branch_id');
+            $this->dataProvider->criteria->params[':branch_id'] = $branchId;
+        }
     }
 }
