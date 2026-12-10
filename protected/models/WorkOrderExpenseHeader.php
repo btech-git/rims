@@ -33,6 +33,9 @@
 class WorkOrderExpenseHeader extends MonthlyTransactionActiveRecord {
 
     const CONSTANT = 'WOE';
+    public $search_payment_number;
+    public $search_payment_date;
+    
     /**
      * @return string the associated database table name
      */
@@ -387,5 +390,25 @@ class WorkOrderExpenseHeader extends MonthlyTransactionActiveRecord {
         $diff = $date2->diff($date1)->format("%r%a");
 
         return (int)$diff;
+    }
+    
+    public function getPaymentNumberLists() {
+        $paymentNumbers = array();
+
+        foreach ($this->payOutDetails as $paymentDetail) {
+            $paymentNumbers[] = $paymentDetail->paymentOut->payment_number . ', ';
+        }
+
+        return $this->search_payment_number = implode('', $paymentNumbers);
+    }
+    
+    public function getPaymentDateLists() {
+        $paymentDates = array();
+
+        foreach ($this->payOutDetails as $paymentDetail) {
+            $paymentDates[] = Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($paymentDetail->paymentOut->payment_date)) . ', ';
+        }
+
+        return $this->search_payment_date = implode('', $paymentDates);
     }
 }

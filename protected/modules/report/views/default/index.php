@@ -542,11 +542,11 @@
                                         'url' => array('/report/payableDetail/summary'), 
                                         'visible' => Yii::app()->user->checkAccess('payableReport'),
                                     ),
-                                array(
-                                    'label' => 'Hutang Supplier Tahunan', 
-                                    'url' => array('/report/yearlySupplierPayable/summary'), 
-                                    'visible' => Yii::app()->user->checkAccess('payableReport'),
-                                ),
+                                    array(
+                                        'label' => 'Hutang Supplier Tahunan', 
+                                        'url' => array('/report/yearlySupplierPayable/summary'), 
+                                        'visible' => Yii::app()->user->checkAccess('payableReport'),
+                                    ),
                                     array(
                                         'label' => 'Kartu Hutang Supplier', 
                                         'url' => array('/report/payableTransaction/summary'), 
@@ -946,6 +946,11 @@
                                     array(
                                         'label' => 'Penjualan Jasa Bulanan', 
                                         'url' => array('/report/monthlyServiceSale/summary'), 
+                                        'visible' => Yii::app()->user->checkAccess('monthlyServiceSaleReport'),
+                                    ),
+                                    array(
+                                        'label' => 'Penjualan Jasa Tahunan', 
+                                        'url' => array('/report/yearlyServiceSaleTransaction/summary'), 
                                         'visible' => Yii::app()->user->checkAccess('monthlyServiceSaleReport'),
                                     ),
                                     array(

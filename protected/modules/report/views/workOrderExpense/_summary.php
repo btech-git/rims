@@ -16,7 +16,7 @@ Yii::app()->clientScript->registerCss('_report', '
 <div style="font-weight: bold; text-align: center">
     <div style="font-size: larger">
         <?php $branch = Branch::model()->findByPk($branchId); ?>
-        <?php echo CHtml::encode(CHtml::value($branch, 'name')); ?>
+        RAPERIND MOTOR <?php echo CHtml::encode(CHtml::value($branch, 'name')); ?>
     </div>
     <div style="font-size: larger">Sub Pekerjaan Luar</div>
     <div><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($startDate))) . ' &nbsp;&ndash;&nbsp; ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
@@ -28,7 +28,7 @@ Yii::app()->clientScript->registerCss('_report', '
     <tr id="header1">
         <th class="width1-1">Sub Pekerjaan #</th>
         <th class="width1-2">Tanggal</th>
-        <th class="width1-3">RG #</th>
+        <th class="width1-3">WO #</th>
         <th class="width1-4">Supplier</th>
         <th class="width1-5">Pembuat</th>
         <th class="width1-6">Note</th>
@@ -50,7 +50,7 @@ Yii::app()->clientScript->registerCss('_report', '
                 <?php echo CHtml::link(CHtml::encode($header->transaction_number), array("/accounting/workOrderExpense/view", "id"=>$header->id), array("target" => "_blank")); ?>
             </td>
             <td class="width1-2"><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($header->transaction_date))); ?></td>
-            <td class="width1-3"><?php echo CHtml::encode(CHtml::value($header, 'registrationTransaction.transaction_number')); ?></td>
+            <td class="width1-3"><?php echo CHtml::encode(CHtml::value($header, 'registrationTransaction.work_order_number')); ?></td>
             <td class="width1-4"><?php echo CHtml::encode(CHtml::value($header, 'supplier.name')); ?></td>
             <td class="width1-5"><?php echo CHtml::encode(CHtml::value($header, 'user.username')); ?></td>
             <td class="width1-6"><?php echo CHtml::encode(($header->note)); ?></td>

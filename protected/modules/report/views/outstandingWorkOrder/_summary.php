@@ -24,7 +24,7 @@
         <?php $branch = Branch::model()->findByPk($branchId); ?>
         Raperind Motor <?php echo CHtml::encode(CHtml::value($branch, 'name')); ?>
     </div>
-    <div style="font-size: larger">Laporan Outstanding Work Order</div>
+    <div style="font-size: larger">Outstanding Work Order</div>
     <div><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($startDate))) . ' &nbsp;&ndash;&nbsp; ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
 </div>
 

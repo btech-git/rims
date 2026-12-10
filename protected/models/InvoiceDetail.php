@@ -820,8 +820,8 @@ class InvoiceDetail extends CActiveRecord {
         }
         
         if (!empty($productName)) {
-            $productNameConditionSql = ' AND p.name = :product_name';
-            $params[':product_name'] = $productName;
+            $productNameConditionSql = ' AND p.name LIKE :product_name';
+            $params[':product_name'] = "%$productName%";
         }
         
         if (!empty($branchId)) {
@@ -881,6 +881,59 @@ class InvoiceDetail extends CActiveRecord {
         return $resultSet;
     }
     
+    public static function getYearlyServiceSaleTransactionReport($year, $serviceId, $serviceCode, $serviceName, $serviceCategoryId, $serviceTypeId) {
+        $serviceIdConditionSql = '';
+        $serviceNameConditionSql = '';
+        $serviceCodeConditionSql = '';
+        $serviceTypeConditionSql = '';
+        $serviceCategoryConditionSql = '';
+        
+        $params = array(
+            ':year' => $year,
+        );
+        
+        if (!empty($serviceId)) {
+            $serviceIdConditionSql = ' AND d.service_id = :service_id';
+            $params[':service_id'] = $serviceId;
+        }
+        
+        if (!empty($serviceCode)) {
+            $serviceCodeConditionSql = ' AND s.code = :service_code';
+            $params[':service_code'] = $serviceCode;
+        }
+        
+        if (!empty($serviceName)) {
+            $serviceNameConditionSql = ' AND s.name LIKE :service_name';
+            $params[':service_name'] = "%$serviceName%";
+        }
+        
+        if (!empty($serviceCategoryId)) {
+            $serviceCategoryConditionSql = ' AND s.service_category_id = :service_category_id';
+            $params[':service_category_id'] = $serviceCategoryId;
+        }
+        
+        if (!empty($serviceTypeId)) {
+            $serviceTypeConditionSql = ' AND s.service_type_id = :service_type_id';
+            $params[':service_type_id'] = $serviceTypeId;
+        }
+        
+        $sql = "SELECT MONTH(i.invoice_date) AS invoice_month, d.service_id AS service_id, MAX(s.name) AS service_name, MAX(s.code) AS service_code, 
+                    MAX(t.name) AS service_type_name, MAX(c.name) AS service_category_name, SUM(d.total_price) AS total_price
+                FROM " . InvoiceDetail::model()->tableName() . " d
+                INNER JOIN " . InvoiceHeader::model()->tableName() . " i ON i.id = d.invoice_id
+                INNER JOIN " . Service::model()->tableName() . " s ON s.id = d.service_id
+                INNER JOIN " . ServiceType::model()->tableName() . " t ON t.id = s.service_type_id
+                INNER JOIN " . ServiceCategory::model()->tableName() . " c ON c.id = s.service_category_id
+                WHERE YEAR(i.invoice_date) = :year AND i.user_id_cancelled IS NULL" .
+                    $serviceIdConditionSql . $serviceCodeConditionSql . $serviceNameConditionSql . $serviceCategoryConditionSql . $serviceTypeConditionSql . "
+                GROUP BY MONTH(i.invoice_date), d.service_id
+                ORDER BY s.name ASC, invoice_month ASC";
+                
+        $resultSet = Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+
+        return $resultSet;
+    }
+    
     public static function getYearlyOilSaleTransactionReport($year, $productId, $productCode, $productName, $branchId, $brandId, $subBrandId, $subBrandSeriesId, $subCategoryId, $subMasterCategoryId, $oilSaeId) {
         $productIdConditionSql = '';
         $productNameConditionSql = '';
@@ -908,8 +961,8 @@ class InvoiceDetail extends CActiveRecord {
         }
         
         if (!empty($productName)) {
-            $productNameConditionSql = ' AND p.name = :product_name';
-            $params[':product_name'] = $productName;
+            $productNameConditionSql = ' AND p.name LIKE :product_name';
+            $params[':product_name'] = "%$productName%";
         }
         
         if (!empty($branchId)) {
@@ -998,8 +1051,8 @@ class InvoiceDetail extends CActiveRecord {
         }
         
         if (!empty($productName)) {
-            $productNameConditionSql = ' AND p.name = :product_name';
-            $params[':product_name'] = $productName;
+            $productNameConditionSql = ' AND p.name LIKE :product_name';
+            $params[':product_name'] = "%$productName%";
         }
         
         if (!empty($branchId)) {
@@ -1088,8 +1141,8 @@ class InvoiceDetail extends CActiveRecord {
         }
         
         if (!empty($productName)) {
-            $productNameConditionSql = ' AND p.name = :product_name';
-            $params[':product_name'] = $productName;
+            $productNameConditionSql = ' AND p.name LIKE :product_name';
+            $params[':product_name'] = "%$productName%";
         }
         
         if (!empty($brandId)) {
@@ -1171,8 +1224,8 @@ class InvoiceDetail extends CActiveRecord {
         }
         
         if (!empty($productName)) {
-            $productNameConditionSql = ' AND p.name = :product_name';
-            $params[':product_name'] = $productName;
+            $productNameConditionSql = ' AND p.name LIKE :product_name';
+            $params[':product_name'] = "%$productName%";
         }
         
         if (!empty($brandId)) {
@@ -1250,8 +1303,8 @@ class InvoiceDetail extends CActiveRecord {
         }
         
         if (!empty($productName)) {
-            $productNameConditionSql = ' AND p.name = :product_name';
-            $params[':product_name'] = $productName;
+            $productNameConditionSql = ' AND p.name LIKE :product_name';
+            $params[':product_name'] = "%$productName%";
         }
         
         if (!empty($brandId)) {
