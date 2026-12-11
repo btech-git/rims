@@ -1,14 +1,12 @@
 <?php
+Yii::app()->clientScript->registerScript('report', '
+	$("#StartDate").val("' . $startDate . '");
+	$("#EndDate").val("' . $endDate . '");
+');
 Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/transaction/report.css');
 ?>
 
-<style> 
- .table_wrapper{
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-}
-</style>
+<div class="clear"></div>
 
 <div class="tab reportTab">
     <div class="tabHead"></div>
@@ -24,11 +22,51 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                             <div class="field">
                                 <div class="row collapse">
                                     <div class="small-4 columns">
-                                        <span class="prefix">Tahun </span>
+                                        <span class="prefix">Branch </span>
+                                    </div>
+                                    <div class="small-8 columns">
+                                        <?php echo CHtml::dropDownlist('BranchId', $branchId, CHtml::listData(Branch::model()->findAllbyAttributes(array('status' => 'Active')), 'id', 'name'), array('empty' => '-- All Branch --')); ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="medium-6 columns">
+                            <div class="field">
+                                <div class="row collapse">
+                                    <div class="small-4 columns">
+                                        <span class="prefix">Periode:</span>
                                     </div>
 
-                                    <div class="small-8 columns">
-                                        <?php echo CHtml::dropDownList('Year', $year, $yearList); ?>
+                                <div class="small-4 columns">
+                                    <?php $this->widget('zii.widgets.jui.CJuiDatePicker', array(
+                                        'name' => 'StartDate',
+                                        'options' => array(
+                                            'dateFormat' => 'yy-mm-dd',
+                                            'changeMonth'=>true,
+                                            'changeYear'=>true,
+                                        ),
+                                        'htmlOptions' => array(
+                                            'readonly' => true,
+                                            'placeholder' => 'Mulai',
+                                        ),
+                                    )); ?>
+                                    <?php //echo CHtml::hiddenField('StartDate', $startDate); ?>
+                                </div>
+
+                                    <div class="small-4 columns">
+                                        <?php $this->widget('zii.widgets.jui.CJuiDatePicker', array(
+                                            'name' => 'EndDate',
+                                            'options' => array(
+                                                'dateFormat' => 'yy-mm-dd',
+                                                'changeMonth'=>true,
+                                                'changeYear'=>true,
+                                            ),
+                                            'htmlOptions' => array(
+                                                'readonly' => true,
+                                                'placeholder' => 'Sampai',
+                                            ),
+                                        )); ?>
                                     </div>
                                 </div>
                             </div>
@@ -44,22 +82,16 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
 
                     <?php echo CHtml::endForm(); ?>
                     <div class="clear"></div>
-
                 </div>
 
                 <hr />
 
                 <div class="relative">
-                    <div class="reportDisplay">
-                        <?php //$dataCount = count($coas); ?>
-                        <?php //if ($dataCount > 0): ?>
-                            <?php //echo "Displaying 1-{$dataCount} of {$dataCount} result(s)."; ?>
-                        <?php //endif; ?>
-                    </div>
-                    
                     <?php $this->renderPartial('_summary', array(
                         'cashFlowReportData' => $cashFlowReportData,
-                        'year' => $year,
+                        'startDate' => $startDate,
+                        'endDate' => $endDate,
+                        'branchId' => $branchId,
                     )); ?>
                 </div>
                 <div class="clear"></div>

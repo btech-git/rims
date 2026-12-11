@@ -1269,4 +1269,40 @@ class JurnalUmum extends CActiveRecord {
 
         return $resultSet;
     }
+    /**
+     * Per-account journal movements used by the cash flow statement (indirect method).
+     * Returns one row per COA that has any journal line up to $endDate, with raw (unsigned)
+     * debit and credit sums before the period (beginning) and inside the period, plus the
+     * cashflow_position of the account's sub category (NULL when not mapped yet).
+     */
+    public static function getCashFlowMovements($startDate, $endDate, $branchId) {
+        $branchConditionSql = '';
+
+        $params = array(
+            ':start_date' => $startDate,
+            ':start_date_2' => $startDate,
+            ':start_date_3' => $startDate,
+            ':start_date_4' => $startDate,
+            ':end_date' => $endDate,
+        );
+
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND j.branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+
+        $sql = "SELECT j.coa_id, c.code AS coa_code, c.name AS coa_name, c.normal_balance, s.cashflow_position,
+                    COALESCE(SUM(CASE WHEN j.tanggal_transaksi < :start_date AND j.debet_kredit = 'D' THEN j.total ELSE 0 END), 0) AS beginning_debit,
+                    COALESCE(SUM(CASE WHEN j.tanggal_transaksi < :start_date_2 AND j.debet_kredit = 'K' THEN j.total ELSE 0 END), 0) AS beginning_credit,
+                    COALESCE(SUM(CASE WHEN j.tanggal_transaksi >= :start_date_3 AND j.debet_kredit = 'D' THEN j.total ELSE 0 END), 0) AS debit,
+                    COALESCE(SUM(CASE WHEN j.tanggal_transaksi >= :start_date_4 AND j.debet_kredit = 'K' THEN j.total ELSE 0 END), 0) AS credit
+                FROM " . JurnalUmum::model()->tableName() . " j
+                INNER JOIN " . Coa::model()->tableName() . " c ON c.id = j.coa_id
+                LEFT OUTER JOIN " . CoaSubCategory::model()->tableName() . " s ON s.id = c.coa_sub_category_id
+                WHERE j.is_coa_category = 0 AND j.tanggal_transaksi >= '" . AppParam::BEGINNING_TRANSACTION_DATE . "' AND j.tanggal_transaksi <= :end_date" . $branchConditionSql . "
+                GROUP BY j.coa_id, c.code, c.name, c.normal_balance, s.cashflow_position
+                ORDER BY c.code ASC";
+
+        return Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+    }
 }

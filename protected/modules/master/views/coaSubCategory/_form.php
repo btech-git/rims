@@ -70,6 +70,7 @@
                             'Kas' => 'Kas',
                             'Laba Bersih' => 'Laba Bersih',
                             'Operasional' => 'Operasional',
+                            'Investasi' => 'Investasi',
                             'Pendanaan' => 'Pendanaan',
                             'Saldo Laba' => 'Saldo Laba',
                         ), array('empty' => '-- Pilih Posisi Cashflow --')); ?>
