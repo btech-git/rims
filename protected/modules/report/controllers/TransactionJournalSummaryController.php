@@ -87,7 +87,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Pembelian';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -119,7 +119,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Pelunasan Pembelian';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -151,7 +151,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Penjualan';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -183,7 +183,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Penerimaan Penjualan';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -215,7 +215,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Pemasukan Cabang - Barang';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -247,7 +247,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Pengeluaran Cabang - Barang';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -279,7 +279,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Kas';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -311,7 +311,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Sub Pekerjaan Luar';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -343,7 +343,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Material';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -408,7 +408,7 @@ class TransactionJournalSummaryController extends Controller {
         $transactionTypeLiteral = 'Aset Tetap (Fixed Asset)';
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {

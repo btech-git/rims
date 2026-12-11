@@ -45,7 +45,7 @@
             'buttons'=>array(
                 'views' => array(
                     'label'=>'view',
-                    'url'=>'Yii::app()->createUrl("transaction/movementIn/view", array("id"=>$data->id))',
+                    'url'=>'Yii::app()->createUrl("transaction/movementInHeader/view", array("id"=>$data->id))',
                 ),
             ),
         ),

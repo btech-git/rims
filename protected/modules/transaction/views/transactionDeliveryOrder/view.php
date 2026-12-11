@@ -127,7 +127,7 @@ $this->menu = array(
                             </div>
 
                             <div class="small-8 columns">
-                                <label for="label"><?php echo $model->salesOrder != "" ? CHTml::link($model->salesOrder->sale_order_no, array("/transaction/transactionSalesOrder/show", "id" => $model->sales_order_id), array('target' => 'blank')) : ''; ?></label>
+                                <label for="label"><?php echo $model->salesOrder != "" ? CHTml::link($model->salesOrder->sale_order_no, array("/transaction/transactionSalesOrder/view", "id" => $model->sales_order_id), array('target' => 'blank')) : ''; ?></label>
                             </div>
                         </div>
                     </div>
@@ -183,7 +183,7 @@ $this->menu = array(
                             </div>
 
                             <div class="small-8 columns">
-                                <label for="label"><?php echo $model->consignmentOut != NULL ? CHTml::link($model->consignmentOut->consignment_out_no, array("/transaction/consignmentOut/show", "id" => $model->consignment_out_id), array('target' => 'blank')) : ''; ?></label>
+                                <label for="label"><?php echo $model->consignmentOut != NULL ? CHTml::link($model->consignmentOut->consignment_out_no, array("/transaction/consignmentOutHeader/view", "id" => $model->consignment_out_id), array('target' => 'blank')) : ''; ?></label>
                             </div>
                         </div>
                     </div>

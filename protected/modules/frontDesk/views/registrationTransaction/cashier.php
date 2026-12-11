@@ -288,7 +288,7 @@ $('form').submit(function(){
                     ),
                     array(
                         'header' => 'Registration #',
-                        'value' => 'CHtml::link($data->registrationTransaction->transaction_number, array("/frontDesk/registrationTransaction/show", "id"=>$data->registration_transaction_id), array("target" => "blank"))', 
+                        'value' => 'CHtml::link($data->registrationTransaction->transaction_number, array("/frontDesk/registrationTransaction/view", "id"=>$data->registration_transaction_id), array("target" => "blank"))', 
                         'type' => 'raw'
                     ),
                     array(
@@ -384,7 +384,7 @@ $('form').submit(function(){
                     array(
                         'name' => 'downpayment_transaction_number',
                         'header' => 'DP #',
-                        'value' => 'CHtml::link($data->downpayment_transaction_number, array("/frontDesk/registrationTransaction/show", "id"=>$data->id), array("target" => "blank"))', 
+                        'value' => 'CHtml::link($data->downpayment_transaction_number, array("/frontDesk/registrationTransaction/view", "id"=>$data->id), array("target" => "blank"))', 
                         'type' => 'raw'
                     ),
                     array(
@@ -393,7 +393,7 @@ $('form').submit(function(){
                     ),
                     array(
                         'header' => 'Registration #',
-                        'value' => 'CHtml::link($data->transaction_number, array("/frontDesk/registrationTransaction/show", "id"=>$data->id), array("target" => "blank"))', 
+                        'value' => 'CHtml::link($data->transaction_number, array("/frontDesk/registrationTransaction/view", "id"=>$data->id), array("target" => "blank"))', 
                         'type' => 'raw'
                     ),
                     array(

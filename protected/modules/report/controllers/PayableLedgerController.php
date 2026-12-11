@@ -232,7 +232,7 @@ class PayableLedgerController extends Controller {
             $this->redirect(array('/accounting/paymentOut/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'RTO') {
             $model = TransactionReturnOrder::model()->findByAttributes(array('return_order_no' => $codeNumber));
-            $this->redirect(array('/transaction/transactionReturnOrder/show', 'id' => $model->id));
+            $this->redirect(array('/transaction/transactionReturnOrder/view', 'id' => $model->id));
         } else if ($codeNumberConstant === 'WOE') {
             $model = WorkOrderExpenseHeader::model()->findByAttributes(array('transaction_number' => $codeNumber));
             $this->redirect(array('/accounting/workOrderExpense/show', 'id' => $model->id));

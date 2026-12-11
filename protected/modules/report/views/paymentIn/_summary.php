@@ -101,7 +101,7 @@
                         <?php else: ?>
                             <td>
                                 <?php echo CHtml::link(CHtml::encode(CHtml::value($detail, 'registrationTransaction.downpayment_transaction_number')), array(
-                                    "/frontDesk/registrationTransaction/show", 
+                                    "/frontDesk/registrationTransaction/view", 
                                     "id" => $detail->registration_transaction_id
                                 ), array("target" => "_blank")); ?>
                             </td>

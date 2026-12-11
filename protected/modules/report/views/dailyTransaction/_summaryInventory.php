@@ -66,7 +66,7 @@
                     <tr class="items1">
                         <td style="text-align: center"><?php echo $i + 1; ?></td>
                         <td>
-                            <?php echo CHtml::link(CHtml::encode($header->transfer_request_no), array("/transaction/transactionTransferRequest/view", "id"=>$header->id), array("target" => "_blank")); ?>
+                            <?php echo CHtml::link(CHtml::encode($header->transfer_request_no), array("/transaction/transferRequest/view", "id"=>$header->id), array("target" => "_blank")); ?>
                         </td>
                         <td><?php echo CHtml::encode(CHtml::value($header, 'destinationBranch.name')); ?></td>
                         <td><?php echo CHtml::encode(CHtml::value($header, 'productLists')); ?></td>
@@ -183,7 +183,7 @@
                         <td style="text-align: center"><?php echo $i + 1; ?></td>
                         <td>
                             <?php echo CHtml::link(CHtml::encode($header->movement_out_no), array(
-                                "/transaction/movementOut/view", 
+                                "/transaction/movementOutHeader/view", 
                                 "id"=>$header->id
                             ), array("target" => "_blank")); ?>
                         </td>
@@ -321,7 +321,7 @@
                         <td style="text-align: center"><?php echo $i + 1; ?></td>
                         <td>
                             <?php echo CHtml::link(CHtml::encode($header->movement_in_number), array(
-                                "/transaction/movementIn/view", 
+                                "/transaction/movementInHeader/view", 
                                 "id"=>$header->id
                             ), array("target" => "_blank")); ?>
                         </td>

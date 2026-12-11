@@ -14,7 +14,7 @@
             array(
                 'name'=>'consignment_in_number', 
                 'header' => 'Transaction #',
-                'value'=>'CHtml::link($data->consignment_in_number, array("/transaction/ConsignmentInHeader/view", "id"=>$data->id))', 
+                'value'=>'CHtml::link($data->consignment_in_number, array("/transaction/consignmentInHeader/view", "id"=>$data->id))', 
                 'type'=>'raw',
             ),
             array(

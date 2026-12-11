@@ -55,7 +55,7 @@
                     <td><?php echo CHtml::encode($i + 1); ?></td>
                     <td>
                         <?php echo CHtml::link(CHtml::encode($header->transaction_number), array(
-                            "/frontDesk/registrationTransaction/show", 
+                            "/frontDesk/registrationTransaction/view", 
                             "id"=>$header->id
                         ), array("target" => "_blank")); ?>
                     </td>

@@ -245,10 +245,10 @@ class TransactionJournalController extends Controller {
             $this->redirect(array('/transaction/cashTransaction/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'CSI') {
             $model = ConsignmentInHeader::model()->findByAttributes(array('consignment_in_number' => $codeNumber));
-            $this->redirect(array('/transaction/consignmentInHeader/show', 'id' => $model->id));
+            $this->redirect(array('/transaction/consignmentInHeader/view', 'id' => $model->id));
         } else if ($codeNumberConstant === 'CSO') {
             $model = ConsignmentOutHeader::model()->findByAttributes(array('consignment_out_no' => $codeNumber));
-            $this->redirect(array('/transaction/consignmentOutHeader/show', 'id' => $model->id));
+            $this->redirect(array('/transaction/consignmentOutHeader/view', 'id' => $model->id));
         } else if ($codeNumberConstant === 'MO') {
             $model = MovementOutHeader::model()->findByAttributes(array('movement_out_no' => $codeNumber));
             $this->redirect(array('/transaction/movementOutHeader/show', 'id' => $model->id));
@@ -263,7 +263,7 @@ class TransactionJournalController extends Controller {
             $this->redirect(array('/accounting/paymentOut/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'RTI') {
             $model = TransactionReturnItem::model()->findByAttributes(array('return_item_no' => $codeNumber));
-            $this->redirect(array('/transaction/transactionReturnItem/show', 'id' => $model->id));
+            $this->redirect(array('/transaction/transactionReturnItem/view', 'id' => $model->id));
         } else if ($codeNumberConstant === 'TR') {
             $model = TransactionTransferRequest::model()->findByAttributes(array('transfer_request_no' => $codeNumber));
             $this->redirect(array('/transaction/transferRequest/show', 'id' => $model->id));
@@ -275,7 +275,7 @@ class TransactionJournalController extends Controller {
             $this->redirect(array('/accounting/journalAdjustment/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'SA') {
             $model = StockAdjustmentHeader::model()->findByAttributes(array('stock_adjustment_number' => $codeNumber));
-            $this->redirect(array('/frontDest/adjustment/show', 'id' => $model->id));
+            $this->redirect(array('/frontDesk/adjustment/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'DAS') {
             $model = AssetDepreciationHeader::model()->findByAttributes(array('transaction_number' => $codeNumber));
             $this->redirect(array('/accounting/assetManagement/viewDepreciation', 'id' => $model->id));
@@ -293,13 +293,13 @@ class TransactionJournalController extends Controller {
             $this->redirect(array('/transaction/invoiceHeader/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'RTO') {
             $model = TransactionReturnOrder::model()->findByAttributes(array('return_order_no' => $codeNumber));
-            $this->redirect(array('/transaction/transactionReturnOrder/show', 'id' => $model->id));
+            $this->redirect(array('/transaction/transactionReturnOrder/view', 'id' => $model->id));
         } else if ($codeNumberConstant === 'JBB') {
             $model = JournalBeginningHeader::model()->findByAttributes(array('transaction_number' => $codeNumber));
             $this->redirect(array('/accounting/journalBeginning/show', 'id' => $model->id));
         } else if ($codeNumberConstant === 'SO') {
             $model = TransactionSalesOrder::model()->findByAttributes(array('sale_order_no' => $codeNumber));
-            $this->redirect(array('/transaction/transactionSalesOrder/show', 'id' => $model->id));
+            $this->redirect(array('/transaction/transactionSalesOrder/view', 'id' => $model->id));
         }
     }
 }

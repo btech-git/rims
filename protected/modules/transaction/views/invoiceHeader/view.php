@@ -89,7 +89,7 @@ $this->breadcrumbs = array(
                     <td width="10%">SO #</td>
                     <td width="30%">
                         <?php echo CHtml::link($model->salesOrder->sale_order_no, array(
-                            "/transaction/transactionSalesOrder/show", 
+                            "/transaction/transactionSalesOrder/view", 
                             "id" => $model->sales_order_id,
                         ), array('target' => 'blank')); ?>
                     </td>

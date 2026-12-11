@@ -23,7 +23,7 @@
     	<?php echo $form->checkBox($model,'rememberMe'); ?>
         <?php echo $form->label($model,'rememberMe'); ?>
         <?php echo $form->error($model,'rememberMe'); ?>
-        <?php echo CHtml::link('Forget Password', array('/site/forgetPassword')); ?>
+        <?php echo CHtml::link('Forget Password', array('/user/recovery')); ?>
     </div>
     <?php echo CHtml::submitButton('Login',array('class'=>'tiny button cbutton', 'style'=>'width:100%;')); ?>
     <?php $this->endWidget(); ?>

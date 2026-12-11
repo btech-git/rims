@@ -153,7 +153,7 @@ class WorkOrderController extends Controller {
         ), true));
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcel'])) {
@@ -302,7 +302,7 @@ class WorkOrderController extends Controller {
         ), true));
         
         if (isset($_GET['ResetFilter'])) {
-            $this->redirect(array('summary'));
+            $this->redirect(array($this->action->id));
         }
         
         if (isset($_GET['SaveExcelOutstanding'])) {

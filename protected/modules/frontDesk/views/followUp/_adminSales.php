@@ -90,7 +90,7 @@ Yii::app()->clientScript->registerCss('_report', '
                     <td><?php echo CHtml::encode(CHtml::value($header, 'registrationTransaction.employeeIdSalesPerson.name')); ?></td>
                     <td>
                         <?php if (empty($header->registrationTransaction->feedback)): ?>
-                            <?php echo CHtml::link('Feedback', Yii::app()->createUrl("frontDesk/followUp/updateFeedback", array("id"=>$header->registration_transaction_id))); ?>
+                            <?php echo CHtml::link('Feedback', Yii::app()->createUrl("frontDesk/followUp/updateFollowUpFeedback", array("id"=>$header->id))); ?>
                         <?php else: ?>
                             <?php echo CHtml::encode(CHtml::value($header, 'lastInvoiceDaysNumber')); ?>
                         <?php endif; ?>
