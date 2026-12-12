@@ -146,7 +146,8 @@ class CashDailySummaryController extends Controller {
             $params[':user_id'] = $userId;
         }
         
-        $sql = "SELECT pi.branch_id, pi.payment_type_id, b.name as branch_name, pt.name as payment_type_name, COALESCE(SUM(pi.payment_amount), 0) as total_amount
+        $sql = "SELECT pi.branch_id, pi.payment_type_id, b.name as branch_name, pt.name as payment_type_name, COALESCE(SUM(pi.payment_amount + 
+                    pi.tax_service_amount + pi.downpayment_amount + pi.bank_administration_fee + pi.merimen_fee + pi.bank_fee_amount + pi.own_risk_amount), 0) as total_amount
                 FROM " . PaymentIn::model()->tableName() . " pi
                 INNER JOIN " . PaymentType::model()->tableName() . " pt ON pt.id = pi.payment_type_id
                 INNER JOIN " . Branch::model()->tableName() . " b ON b.id = pi.branch_id
