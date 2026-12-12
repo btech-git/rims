@@ -180,7 +180,7 @@ $this->breadcrumbs = array(
 
         <fieldset>
             <legend>Payment Details</legend>
-            <?php /*if (count($payments) > 0): ?>
+            <?php if (count($payments) > 0): ?>
                 <table>
                     <thead>
                         <th>Payment Number</th>
@@ -211,7 +211,7 @@ $this->breadcrumbs = array(
                 </table>
             <?php else: ?>
                 <?php echo "No Payment For this Invoice."; ?>
-            <?php endif; */ ?>
+            <?php endif; ?>
         </fieldset>
     </div>        
 </div>

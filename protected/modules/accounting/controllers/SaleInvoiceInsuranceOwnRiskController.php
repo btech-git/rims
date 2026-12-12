@@ -159,11 +159,11 @@ class SaleInvoiceInsuranceOwnRiskController extends Controller {
 
     public function actionView($id) {
         $model = $this->loadModel($id);
-//        $payments = PaymentInDetail::model()->findAllByAttributes(array('sale_invoice_insurance_own_risk_id' => $id));
+        $payments = PaymentInDetail::model()->findAllByAttributes(array('sale_invoice_insurance_own_risk_id' => $id));
         
         $this->render('view', array(
             'model' => $model,
-//            'payments' => $payments,
+            'payments' => $payments,
         ));
     }
 
