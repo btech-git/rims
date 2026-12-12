@@ -426,6 +426,11 @@ class PaymentIn extends MonthlyTransactionActiveRecord {
         return $total;
     }
     
+    public function getTotalAmountPaid() {
+        
+        return $this->payment_amount + $this->downpayment_amount + $this->bank_administration_fee + $this->merimen_fee + $this->bank_fee_amount + $this->own_risk_amount;
+    }
+    
     public function searchByPendingJournal() {
         // @todo Please modify the following code to remove attributes that should not be searched.
 

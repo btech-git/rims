@@ -15,7 +15,7 @@
     <tbody>
         <?php $grandTotal = '0.00'; ?>
         <?php foreach ($paymentInWholesaleDataProvider->data as $i => $paymentIn): ?>
-            <?php $totalAmount = $paymentIn->payment_amount; ?>
+            <?php $totalAmount = $paymentIn->totalAmountPaid; ?>
             <tr>
                 <td><?php echo CHtml::encode($i + 1); ?></td>
                 <td><?php echo CHtml::encode(CHtml::value($paymentIn, 'branch.name')); ?></td>
