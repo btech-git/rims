@@ -49,7 +49,7 @@
                 </td>
 
                 <td>
-                    <?php $productMasterCategory = ProductMasterCategory::model()->findByPk(4); ?>
+                    <?php $productMasterCategory = ProductMasterCategory::model()->findByPk(6); ?>
                     <?php echo CHtml::encode(CHtml::value($productMasterCategory, 'name')); ?>
                 </td>
 
@@ -67,7 +67,7 @@
 
                 <td>
                     <div id="product_sub_category">
-                        <?php echo CHtml::dropDownList('SubCategoryId', $subCategoryId, CHtml::listData(ProductSubCategory::model()->findAll(), 'id', 'name'), array(
+                        <?php echo CHtml::dropDownList('SubCategoryId', $subCategoryId, CHtml::listData(ProductSubCategory::model()->findAllByAttributes(array('product_sub_master_category_id' => $subMasterCategoryId), array('order' => 'name ASC')), 'id', 'name'), array(
                             'empty' => '-- All --',
                             'order' => 'name',
                         )); ?>
@@ -88,6 +88,7 @@
                 <td>ID</td>
                 <td>Code</td>
                 <td>Name</td>
+                <td>Cabang</td>
                 <td>Tahun</td>
                 <td>Convert Liter</td>
             </tr>
@@ -98,6 +99,11 @@
                 <td><?php echo CHtml::textField('ProductId', $productId); ?></td>
                 <td><?php echo CHtml::textField('ProductCode', $productCode); ?></td>
                 <td><?php echo CHtml::textField('ProductName', $productName); ?></td>
+                <td>
+                    <?php echo CHtml::dropDownList('BranchId', $branchId, CHtml::listData(Branch::model()->findAll(), 'id', 'code'), array(
+                        'empty' => '-- All --',
+                    )); ?>
+                </td>
                 <td><?php echo CHtml::dropDownList('Year', $year, $yearList); ?></td>
                 <td>
                     <?php echo CHtml::dropDownList('ConvertToLitre', $convertToLitre, array(

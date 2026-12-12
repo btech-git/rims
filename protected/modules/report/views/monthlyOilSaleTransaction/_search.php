@@ -67,7 +67,7 @@
 
                 <td>
                     <div id="product_sub_category">
-                        <?php echo CHtml::dropDownList('SubCategoryId', $subCategoryId, CHtml::listData(ProductSubCategory::model()->findAll(), 'id', 'name'), array(
+                        <?php echo CHtml::dropDownList('SubCategoryId', $subCategoryId, CHtml::listData(ProductSubCategory::model()->findAllByAttributes(array('product_sub_master_category_id' => $subMasterCategoryId), array('order' => 'name ASC')), 'id', 'name'), array(
                             'empty' => '-- All --',
                             'order' => 'name',
                         )); ?>
