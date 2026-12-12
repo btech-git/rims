@@ -13,7 +13,7 @@ $this->menu=array(
 );
 ?>
 
-<h1>Cash Daily Summary</h1>
+<h1>Approval Kas Harian</h1>
 <div id="maincontent">
     <div class="clearfix page-action">
         <div class="form">
