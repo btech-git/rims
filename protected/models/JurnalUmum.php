@@ -1034,6 +1034,63 @@ class JurnalUmum extends CActiveRecord {
         return $resultSet;
     }
     
+    /**
+     * Debit and credit totals of every balance sheet account (code < 4) from the first transaction date
+     * up to and including $endDate, i.e. the position of each account as of $endDate.
+     */
+    public static function getBalanceSheetPositionReport($endDate, $branchId) {
+        $branchConditionSql = '';
+        
+        $params = array(
+            ':beginning_date' => AppParam::BEGINNING_TRANSACTION_DATE,
+            ':end_date' => $endDate,
+        );
+        
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND j.branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+        
+        $sql = "SELECT j.coa_id, MAX(c.code) AS coa_code, MAX(c.name) AS coa_name,
+                    COALESCE(SUM(CASE WHEN j.debet_kredit = 'D' THEN j.total ELSE 0 END), 0) AS debit_total,
+                    COALESCE(SUM(CASE WHEN j.debet_kredit = 'K' THEN j.total ELSE 0 END), 0) AS credit_total
+                FROM " . JurnalUmum::model()->tableName() . " j 
+                INNER JOIN " . Coa::model()->tableName() . " c ON c.id = j.coa_id
+                WHERE c.code < '4' AND j.is_coa_category = 0 AND j.tanggal_transaksi BETWEEN :beginning_date AND :end_date" . $branchConditionSql . "
+                GROUP BY j.coa_id
+                ORDER BY coa_code ASC";
+
+        return Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+    }
+    
+    /**
+     * Net profit (credits minus debits of all profit/loss accounts, code >= 4) between two dates.
+     * Computed from debit/credit sides instead of each account's normal balance, so contra accounts
+     * (sales returns/discounts, purchase returns/discounts) always move profit in the right direction.
+     */
+    public static function getNetProfitAmount($startDate, $endDate, $branchId) {
+        $branchConditionSql = '';
+        
+        $params = array(
+            ':start_date' => $startDate,
+            ':end_date' => $endDate,
+        );
+        
+        if (!empty($branchId)) {
+            $branchConditionSql = ' AND j.branch_id = :branch_id';
+            $params[':branch_id'] = $branchId;
+        }
+        
+        $sql = "SELECT COALESCE(SUM(CASE j.debet_kredit WHEN 'K' THEN +j.total WHEN 'D' THEN -j.total ELSE 0 END), 0) AS net_profit
+                FROM " . JurnalUmum::model()->tableName() . " j 
+                INNER JOIN " . Coa::model()->tableName() . " c ON c.id = j.coa_id
+                WHERE c.code >= '4' AND j.is_coa_category = 0 AND j.tanggal_transaksi BETWEEN :start_date AND :end_date" . $branchConditionSql;
+
+        $value = Yii::app()->db->createCommand($sql)->queryScalar($params);
+
+        return ($value === false || $value === null) ? '0.00' : $value;
+    }
+    
     public static function getProfitLossLedgerReport($startDate, $endDate, $branchId) {
         $branchConditionSql = '';
         

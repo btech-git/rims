@@ -3,7 +3,8 @@
         <?php $branch = Branch::model()->findByPk($branchId); ?>
         <div style="font-size: larger">Raperind Motor <?php echo CHtml::encode(($branch === null) ? '' : $branch->name); ?></div>
         <div style="font-size: large">Neraca (Standar)</div>
-        <div><?php echo ' Periode: &nbsp;&nbsp; ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($startDate))) . ' - ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
+        <div><?php echo 'Posisi per: &nbsp;&nbsp; ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
+        <div style="font-weight: normal"><?php echo 'Laba / rugi periode: &nbsp;&nbsp; ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($startDate))) . ' - ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
     </div>
 
     <br />
@@ -19,11 +20,7 @@
             
                 <?php $coaParentCodes[$currentLevel] = $balanceSheetReportItem['parent_code']; ?>
             
-                <?php if ($coaCode === '303.00.001'): ?>
-                    <?php $balance = $netProfit; ?>
-                <?php else: ?>
-                    <?php $balance = isset($balanceSheetReportItem['balance']) ? $balanceSheetReportItem['balance'] : ''; ?>
-                <?php endif; ?>
+                <?php $balance = isset($balanceSheetReportItem['balance']) ? $balanceSheetReportItem['balance'] : ''; ?>
                 <?php $balances[$currentLevel]['amounts'][] = empty($balance) ? '0.00' : $balance; ?>
             
                 <?php while ($previousLevel > $currentLevel): ?>
@@ -49,12 +46,17 @@
                         <?php echo CHtml::encode($coaCode); ?> - <?php echo CHtml::encode($balanceSheetReportItem['name']); ?>
                     </td>
                     <td style="text-align: right; color: <?php echo $balance < 0 ? 'red': 'black'; ?>;">
-                        <?php echo $balance === '' ? '' : CHtml::link(Yii::app()->numberFormatter->format('#,##0.00', $balance), Yii::app()->createUrl("report/balanceSheetDetail/jurnalTransaction", array(
-                            "CoaCode" => $coaCode, 
-                            "StartDate" => $startDate, 
-                            "EndDate" => $endDate, 
-                            "BranchId" => $branchId
-                        )), array('target' => '_blank', 'style' => $balance < '0.00' ? 'color:red' : 'color:black')); ?>
+                        <?php if ($balance === ''): ?>
+                        <?php elseif ($balanceSheetReportItem['node_type'] === 'virtual'): ?>
+                            <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $balance)); ?>
+                        <?php else: ?>
+                            <?php echo CHtml::link(Yii::app()->numberFormatter->format('#,##0.00', $balance), Yii::app()->createUrl("report/balanceSheetDetail/jurnalTransaction", array(
+                                "CoaCode" => $coaCode, 
+                                "StartDate" => AppParam::BEGINNING_TRANSACTION_DATE, 
+                                "EndDate" => $endDate, 
+                                "BranchId" => $branchId
+                            )), array('target' => '_blank', 'style' => $balance < 0 ? 'color:red' : 'color:black')); ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
                     
@@ -81,4 +83,8 @@
             <?php endfor; ?>
         </tbody>
     </table>
+
+    <?php $this->renderPartial('/balanceSheet/_check', array(
+        'balanceSheetResult' => $balanceSheetResult,
+    )); ?>
 </div>

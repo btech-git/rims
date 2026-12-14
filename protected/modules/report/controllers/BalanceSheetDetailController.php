@@ -29,47 +29,22 @@ class BalanceSheetDetailController extends Controller {
         $startDate = (isset($_GET['StartDate'])) ? $_GET['StartDate'] : $dateNow;
         $endDate = (isset($_GET['EndDate'])) ? $_GET['EndDate'] : $dateNow;
 
-        $balanceSheetCoaReport = Coa::getBalanceSheetCoaReport();
-        $balanceSheetLedgerReport = JurnalUmum::getBalanceSheetLedgerReport($startDate, $endDate, $branchId);
-        $profitLossLedgerReport = JurnalUmum::getProfitLossLedgerReport($startDate, $endDate, $branchId);
-        
-        $balanceSheetReportData = array();
-        foreach ($balanceSheetCoaReport as $balanceSheetCoaReportItem) {
-            $balanceSheetReportData[$balanceSheetCoaReportItem['code']]['id'] = $balanceSheetCoaReportItem['id'];
-            $balanceSheetReportData[$balanceSheetCoaReportItem['code']]['name'] = $balanceSheetCoaReportItem['name'];
-            $balanceSheetReportData[$balanceSheetCoaReportItem['code']]['parent_code'] = $balanceSheetCoaReportItem['parent_code'];
-            $balanceSheetReportData[$balanceSheetCoaReportItem['code']]['level'] = 1;
-        }
-        foreach ($balanceSheetCoaReport as $balanceSheetCoaReportItem) {
-            $coaCode = $balanceSheetCoaReportItem['code'];
-            $currentCoaCode = $coaCode;
-            while (isset($balanceSheetReportData[$currentCoaCode]) && $balanceSheetReportData[$currentCoaCode]['parent_code'] !== null) {
-                $balanceSheetReportData[$coaCode]['level']++;
-                $currentCoaCode = $balanceSheetReportData[$currentCoaCode]['parent_code'];
-            }
-        }
-        foreach ($balanceSheetLedgerReport as $balanceSheetLedgerReportItem) {
-            $balanceSheetReportData[$balanceSheetLedgerReportItem['coa_code']]['balance'] = $balanceSheetLedgerReportItem['balance'];
-        }
-        
-        $netProfit = '0.00';
-        foreach ($profitLossLedgerReport as $profitLossLedgerReportItem) {
-            $coaStartDigitCode = intval($profitLossLedgerReportItem['coa_code'][0]);
-            $balance = isset($profitLossLedgerReportItem['balance']) ? $profitLossLedgerReportItem['balance'] : '0.00';
-            $netProfit += $coaStartDigitCode === 4 || $coaStartDigitCode === 7 ? +$balance : -$balance;
-        }
+        $balanceSheetResult = BalanceSheetReportBuilder::build($startDate, $endDate, $branchId);
+        $balanceSheetReportData = $balanceSheetResult['reportData'];
+        $netProfit = $balanceSheetResult['netProfit'];
         
         if (isset($_GET['ResetFilter'])) {
             $this->redirect(array('summary'));
         }
         
         if (isset($_GET['SaveExcel'])) {
-            $this->saveToExcel($balanceSheetReportData, $netProfit, $startDate, $endDate, $branchId);
+            $this->saveToExcel($balanceSheetReportData, $balanceSheetResult, $startDate, $endDate, $branchId);
         }
 
         $this->render('summary', array(
             'balanceSheetReportData' => $balanceSheetReportData,
             'netProfit' => $netProfit,
+            'balanceSheetResult' => $balanceSheetResult,
             'startDate' => $startDate,
             'endDate' => $endDate,
             'branchId' => $branchId,
@@ -106,7 +81,7 @@ class BalanceSheetDetailController extends Controller {
         ));
     }
 
-    protected function saveToExcel($balanceSheetReportData, $netProfit, $startDate, $endDate, $branchId) {
+    protected function saveToExcel($balanceSheetReportData, $balanceSheetResult, $startDate, $endDate, $branchId) {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
         
@@ -134,7 +109,7 @@ class BalanceSheetDetailController extends Controller {
         $worksheet->getStyle('A1:B3')->getFont()->setBold(true);
 
         $branch = Branch::model()->findByPk($branchId);
-        $worksheet->setCellValue('A1', 'Raperind Motor ' . ($branch === null) ? '' : $branch->name);
+        $worksheet->setCellValue('A1', 'Raperind Motor ' . (($branch === null) ? '' : $branch->name));
         $worksheet->setCellValue('A2', 'Neraca (Standar)');
         $worksheet->setCellValue('A3', $startDateString . ' - ' . $endDateString);
 
@@ -149,11 +124,7 @@ class BalanceSheetDetailController extends Controller {
             $currentLevel = $balanceSheetReportItem['level'];
             $coaParentCodes[$currentLevel] = $balanceSheetReportItem['parent_code'];
             
-            if ($coaCode === '303.00.001') {
-                $balance = $netProfit;
-            } else {
-                $balance = isset($balanceSheetReportItem['balance']) ? $balanceSheetReportItem['balance'] : '';
-            }
+            $balance = isset($balanceSheetReportItem['balance']) ? $balanceSheetReportItem['balance'] : '';
             $balances[$currentLevel]['amounts'][] = empty($balance) ? '0.00' : $balance;
             
             while ($previousLevel > $currentLevel) {
@@ -201,6 +172,8 @@ class BalanceSheetDetailController extends Controller {
                 $counter++;
             }
         }
+
+        $counter = BalanceSheetReportBuilder::writeCheckRowsToExcel($worksheet, $counter, $balanceSheetResult);
 
         for ($col = 'A'; $col !== 'Z'; $col++) {
             $objPHPExcel->getActiveSheet()
