@@ -1124,18 +1124,21 @@ class Coa extends CActiveRecord {
     
     public static function getBalanceSheetCoaReport() {
         
-        $sql = "SELECT c1.id AS id, c1.code AS code, c1.name AS name, IF(c1.coa_id IS NULL, s.code, c2.code) AS parent_code
+        // Top-level accounts are stored with coa_id = 0 (not NULL), so the parent is taken from the
+        // sub category whenever no parent account row is found. Accounts without a valid sub category
+        // are still returned (parent_code NULL) so the report can flag them instead of dropping them.
+        $sql = "SELECT c1.id AS id, c1.code AS code, c1.name AS name, IF(c2.id IS NULL, s.code, c2.code) AS parent_code, 'account' AS node_type
                 FROM " . Coa::model()->tableName() . " c1
                 LEFT OUTER JOIN " . Coa::model()->tableName() . " c2 ON c2.id = c1.coa_id
-                INNER JOIN " . CoaSubCategory::model()->tableName() . " s ON s.id = c1.coa_sub_category_id
+                LEFT OUTER JOIN " . CoaSubCategory::model()->tableName() . " s ON s.id = c1.coa_sub_category_id
                 WHERE c1.code < '4'
                 UNION
-                SELECT s.id AS id, s.code AS code, s.name AS name, t.code AS parent_code
+                SELECT s.id AS id, s.code AS code, s.name AS name, t.code AS parent_code, 'sub_category' AS node_type
                 FROM " . CoaSubCategory::model()->tableName() . " s
                 INNER JOIN " . CoaCategory::model()->tableName() . " t ON t.id = s.coa_category_id
                 WHERE s.code < '4'
                 UNION 
-                SELECT t1.id AS id, t1.code AS code, t1.name AS name, IF(t1.coa_category_id IS NULL, NULL, t2.code) AS parent_code
+                SELECT t1.id AS id, t1.code AS code, t1.name AS name, IF(t1.coa_category_id IS NULL, NULL, t2.code) AS parent_code, 'category' AS node_type
                 FROM " . CoaCategory::model()->tableName() . " t1
                 LEFT OUTER JOIN " . CoaCategory::model()->tableName() . " t2 ON t2.id = t1.coa_category_id
                 WHERE t1.code < '4'

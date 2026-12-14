@@ -91,6 +91,7 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                     <?php $this->renderPartial('_summary', array(
                         'balanceSheetReportData' => $balanceSheetReportData,
                         'netProfit' => $netProfit,
+                        'balanceSheetResult' => $balanceSheetResult,
                         'startDate' => $startDate,
                         'endDate' => $endDate,
                         'branchId' => $branchId,
