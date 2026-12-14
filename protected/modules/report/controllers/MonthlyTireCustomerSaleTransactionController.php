@@ -44,7 +44,7 @@ class MonthlyTireCustomerSaleTransactionController extends Controller {
         
         $productSubCategoryIds = array();
         if (empty($productSubCategoryId)) {
-            array_push($productSubCategoryIds, 442, 443, 444);
+            array_push($productSubCategoryIds, 440, 441, 442, 443, 444);
         } else {
             $productSubCategoryIds[] = intval($productSubCategoryId);
         }

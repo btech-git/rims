@@ -2,12 +2,12 @@
 Yii::app()->clientScript->registerCss('_report', '
     .width1-1 { width: 10% }
     .width1-2 { width: 7% }
-    .width1-3 { width: 20% }
+    .width1-3 { width: 25% }
     .width1-4 { width: 8% }
-    .width1-5 { width: 20% }
+    .width1-5 { width: 25% }
     .width1-6 { width: 5% }
-    .width1-7 { width: 8% }
-    .width1-8 { width: 7% }
+    .width1-7 { width: 7% }
+    .width1-8 { width: 5% }
 ');
 ?>
 
@@ -18,7 +18,7 @@ Yii::app()->clientScript->registerCss('_report', '
         <?php echo CHtml::encode(CHtml::value($product, 'name')); ?> -
         <?php echo CHtml::encode(CHtml::value($product, 'tireSize.tireName')); ?>
     </div>
-    <div><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($startDate))) . ' &nbsp;&ndash;&nbsp; ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($endDate))); ?></div>
+    <div><?php echo CHtml::encode($year) . ' &nbsp;&ndash;&nbsp; ' . CHtml::encode($month); ?></div>
 </div>
 
 <br />
@@ -57,7 +57,7 @@ Yii::app()->clientScript->registerCss('_report', '
                         <td class="width1-6"><?php echo CHtml::encode(CHtml::value($header, 'invoice.status')); ?></td>
                         <td class="width1-7"><?php echo CHtml::encode(CHtml::value($header, 'production_year')); ?></td>
                         <td class="width1-8" style="text-align: right">
-                            <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $quantity)); ?>
+                            <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $quantity)); ?>
                         </td>
                     </tr>
                     <?php $totalQuantity += $quantity; ?>
@@ -67,7 +67,7 @@ Yii::app()->clientScript->registerCss('_report', '
                 <tr>
                     <td colspan="7" style="text-align: right; font-weight: bold">TOTAL</td>
                     <td style="text-align: right; font-weight: bold">
-                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalQuantity)); ?>
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalQuantity)); ?>
                     </td>
                 </tr>
             </tfoot>

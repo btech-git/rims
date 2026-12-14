@@ -45,7 +45,6 @@
             <?php $ordinal = 0; ?>
             <?php foreach ($monthlyTireSaleTransactionReportData as $productId => $monthlyTireSaleTransactionReportDataItem): ?>
                 <?php $product = Product::model()->findByPk($productId); ?>
-                <?php $multiplier = in_array($product->product_sub_master_category_id, array(39, 40, 41, 42)) && $unitConversion !== null && $unitConversion->unit_from_id == $product->unit_id ? $unitConversion->multiplier : 1; ?>
                 <tr>
                     <td style="text-align: center"><?php echo ++$ordinal; ?></td>
                     <td><?php echo CHtml::encode(CHtml::value($product, 'id')); ?></td>
@@ -67,12 +66,18 @@
                     <?php $invoiceTotals = array(); ?>
                     <?php $quantityStocks = array(); ?>
                     <?php foreach ($branches as $branch): ?>
-                        <?php $minimumStock = $multiplier * $product->minimum_stock; ?>
-                        <?php $invoiceOriginal = isset($monthlyTireSaleTransactionReportDataItem['totals'][$branch->id]) ? $monthlyTireSaleTransactionReportDataItem['totals'][$branch->id] : '0.00'; ?>
-                        <?php $invoiceTotal = $multiplier * $invoiceOriginal; ?>
-                        <?php $quantityStockOriginal = isset($inventoryAllBranchCurrentStockData[$productId][$branch->id]) ? $inventoryAllBranchCurrentStockData[$productId][$branch->id] : '0.00'; ?>
-                        <?php $quantityStock = $multiplier * $quantityStockOriginal; ?>
-                        <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $invoiceTotal)); ?></td>
+                        <?php $minimumStock = $product->minimum_stock; ?>
+                        <?php $invoiceTotal = isset($monthlyTireSaleTransactionReportDataItem['totals'][$branch->id]) ? $monthlyTireSaleTransactionReportDataItem['totals'][$branch->id] : '0.00'; ?>
+                        <?php $quantityStock = isset($inventoryAllBranchCurrentStockData[$productId][$branch->id]) ? $inventoryAllBranchCurrentStockData[$productId][$branch->id] : '0.00'; ?>
+                        <td style="text-align: right">
+                            <?php echo CHtml::link(Yii::app()->numberFormatter->format('#,##0', $invoiceTotal), array(
+                                'transactionInfo', 
+                                'productId' => $productId, 
+                                'branchId' => $branch->id, 
+                                'year' => $year, 
+                                'month' => $month
+                            ), array('target' => '_blank')); ?>
+                        </td>
                         <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $invoiceTotal / $numberOfDays)); ?></td>
                         <td style="text-align: right"></td>
                         <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $minimumStock)); ?></td>

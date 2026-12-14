@@ -780,7 +780,7 @@ class InvoiceDetail extends CActiveRecord {
         
         $criteria->compare('invoice.customer_id', $customerId);
         $criteria->addBetweenCondition('invoice.invoice_date', $startDate, $endDate);
-        $criteria->addCondition("invoice.status NOT LIKE '%CANCEL%' AND product.product_sub_category_id IN (442, 443, 444)" . $branchConditionSql);
+        $criteria->addCondition("invoice.status NOT LIKE '%CANCEL%' AND product.product_sub_category_id IN (440, 441, 442, 443, 444)" . $branchConditionSql);
         
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
@@ -870,7 +870,7 @@ class InvoiceDetail extends CActiveRecord {
                 INNER JOIN " . ProductSubMasterCategory::model()->tableName() . " smc ON smc.id = p.product_sub_master_category_id
                 INNER JOIN " . Unit::model()->tableName() . " u ON u.id = p.unit_id
                 LEFT OUTER JOIN " . TireSize::model()->tableName() . " ts ON ts.id = p.tire_size_id
-                WHERE YEAR(i.invoice_date) = :year AND i.status NOT LIKE '%CANCELLED%' AND p.product_sub_category_id IN (442, 443, 444)" . $branchConditionSql . 
+                WHERE YEAR(i.invoice_date) = :year AND i.status NOT LIKE '%CANCELLED%' AND p.product_sub_category_id IN (440, 441, 442, 443, 444)" . $branchConditionSql . 
                     $productIdConditionSql . $productCodeConditionSql . $productNameConditionSql . $brandConditionSql . $subBrandConditionSql . 
                     $subBrandSeriesConditionSql . $subCategoryConditionSql . $subMasterCategoryConditionSql . "
                 GROUP BY MONTH(i.invoice_date), d.product_id
@@ -1266,7 +1266,7 @@ class InvoiceDetail extends CActiveRecord {
                 INNER JOIN " . ProductSubCategory::model()->tableName() . " sc ON sc.id = p.product_sub_category_id
                 INNER JOIN " . ProductSubMasterCategory::model()->tableName() . " smc ON smc.id = p.product_sub_master_category_id
                 WHERE YEAR(i.invoice_date) = :year AND MONTH(i.invoice_date) = :month AND i.user_id_cancelled IS NULL AND 
-                    p.product_sub_category_id IN (442, 443, 444)" . $subMasterCategoryConditionSql . $productIdConditionSql . $productCodeConditionSql . 
+                    p.product_sub_category_id IN (440, 441, 442, 443, 444)" . $subMasterCategoryConditionSql . $productIdConditionSql . $productCodeConditionSql . 
                     $productNameConditionSql . $brandConditionSql . $subBrandConditionSql . $subBrandSeriesConditionSql . $subCategoryConditionSql . "
                 GROUP BY d.product_id, i.branch_id
                 ORDER BY p.name ASC";
@@ -1518,5 +1518,33 @@ class InvoiceDetail extends CActiveRecord {
         $value = Yii::app()->db->createCommand($sql)->queryAll(true);
 
         return $value;
+    }
+    
+    public function searchByTireTransactionInfo($productId, $branchId, $year, $month, $page) {
+        $criteria = new CDbCriteria;
+
+        $criteria->together = 'true';
+        $criteria->with = array(
+            'invoice',
+            'product',
+        );
+
+        $criteria->compare('t.product_id', $productId);
+        $criteria->addCondition("YEAR(invoice.invoice_date) = :year AND MONTH(invoice.invoice_date) = :month AND invoice.user_id_cancelled IS NULL AND
+            product.product_sub_category_id IN (440, 441, 442, 443, 444) AND invoice.branch_id = :branch_id");
+        $criteria->params[':year'] = $year;
+        $criteria->params[':month'] = $month;
+        $criteria->params[':branch_id'] = $branchId;
+        
+        return new CActiveDataProvider($this, array(
+            'criteria' => $criteria,
+            'sort' => array(
+                'defaultOrder' => 'invoice.invoice_date ASC',
+            ),
+            'pagination' => array(
+                'pageSize' => 500,
+                'currentPage' => $page - 1,
+            ),
+        ));
     }
 }

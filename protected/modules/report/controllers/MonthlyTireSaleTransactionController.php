@@ -150,20 +150,20 @@ class MonthlyTireSaleTransactionController extends Controller {
         }
     }
 
-    public function actionTransactionInfo($productId, $startDate, $endDate, $branchId) {
+    public function actionTransactionInfo($productId, $branchId, $year, $month) {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
 
         $page = (isset($_GET['page'])) ? $_GET['page'] : 1;
         
-        $dataProvider = InvoiceDetail::model()->searchByTransactionInfo($productId, $startDate, $endDate, $branchId, $page);
+        $dataProvider = InvoiceDetail::model()->searchByTireTransactionInfo($productId, $branchId, $year, $month, $page);
         $product = Product::model()->findByPk($productId);
         $branch = Branch::model()->findByPk($branchId);
         
         $this->render('transactionInfo', array(
             'dataProvider' => $dataProvider,
-            'startDate' => $startDate,
-            'endDate' => $endDate,
+            'year' => $year,
+            'month' => $month,
             'product' => $product,
             'branch' => $branch,
         ));
