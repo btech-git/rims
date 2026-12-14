@@ -47,7 +47,7 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
             <hr />
 
             <div class="relative">
-                <?php $this->renderPartial('_summary', array(
+                <?php $this->renderPartial('_summaryWorkOrderExpense', array(
                     'transactionTypeLiteral' => $transactionTypeLiteral,
                     'transactionType' => $transactionType,
                     'startDate' => $startDate,

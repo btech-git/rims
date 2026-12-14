@@ -396,6 +396,41 @@ class TransactionJournalSummaryController extends Controller {
         ));
     }
 
+    public function actionJournalWorkOrderExpense() {
+        set_time_limit(0);
+        ini_set('memory_limit', '1024M');
+
+        $jurnalUmum = new JurnalUmum('search');
+
+        $coaId = (isset($_GET['CoaId'])) ? $_GET['CoaId'] : '';
+        $startDate = (isset($_GET['StartDate'])) ? $_GET['StartDate'] : date('Y-m-d');
+        $endDate = (isset($_GET['EndDate'])) ? $_GET['EndDate'] : date('Y-m-d');
+        $branchId = (isset($_GET['BranchId'])) ? $_GET['BranchId'] : (Yii::app()->user->checkAccess('director') || Yii::app()->user->branch_id == 6 ? '' : Yii::app()->user->branch_id);
+        $remark = (isset($_GET['Remark'])) ? $_GET['Remark'] : '';
+        $transactionType = (isset($_GET['TransactionType'])) ? $_GET['TransactionType'] : '';
+
+        $transactionJournalSummary = new TransactionJournalSummary($jurnalUmum->search());
+        $transactionJournalSummary->setupLoading();
+        $transactionJournalSummary->setupPaging(10000, 1);
+        $transactionJournalSummary->setupSorting();
+        $transactionJournalSummary->setupFilterTransactionDetail($startDate, $endDate, $coaId, $branchId, $remark, $transactionType);
+
+        if (isset($_GET['SaveToExcel'])) {
+            $this->saveToExcelJournalWorkOrderExpense($transactionJournalSummary, $coaId, $startDate, $endDate);
+        }
+
+        $this->render('journalWorkOrderExpense', array(
+            'jurnalUmum' => $jurnalUmum,
+            'transactionJournalSummary' => $transactionJournalSummary,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'coaId' => $coaId,
+            'branchId' => $branchId,
+            'remark' => $remark,
+            'transactionType' => $transactionType,
+        ));
+    }
+
     public function actionSummaryAsset() {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
@@ -644,6 +679,102 @@ class TransactionJournalSummaryController extends Controller {
 
         Yii::app()->end();
     }
+    
+    protected function saveToExcelJournalWorkOrderExpense($transactionJournalSummary, $coaId, $startDate, $endDate) {
+        set_time_limit(0);
+        ini_set('memory_limit', '1024M');
+        
+        $startDateString = Yii::app()->dateFormatter->format('d MMMM yyyy', $startDate);
+        $endDateString = Yii::app()->dateFormatter->format('d MMMM yyyy', $endDate);
+
+        spl_autoload_unregister(array('YiiBase', 'autoload'));
+        include_once Yii::getPathOfAlias('ext.phpexcel.Classes') . DIRECTORY_SEPARATOR . 'PHPExcel.php';
+        spl_autoload_register(array('YiiBase', 'autoload'));
+
+        $objPHPExcel = new PHPExcel();
+
+        $documentProperties = $objPHPExcel->getProperties();
+        $documentProperties->setCreator('Raperind Motor');
+        $documentProperties->setTitle('Journal Detail Transaction');
+
+        $worksheet = $objPHPExcel->setActiveSheetIndex(0);
+        $worksheet->setTitle('Journal Detail Transaction');
+
+        $worksheet->mergeCells('A1:I1');
+        $worksheet->mergeCells('A2:I2');
+        $worksheet->mergeCells('A3:I3');
+        
+        $worksheet->getStyle('A1:I5')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('A1:I5')->getFont()->setBold(true);
+
+        $coa = Coa::model()->findByPk($coaId);
+        $worksheet->setCellValue('A1', 'Raperind Motor');
+        $worksheet->setCellValue('A2', 'Journal Detail Transaction' . CHtml::encode(CHtml::value($coa, 'codeName')));
+        $worksheet->setCellValue('A3', $startDateString . ' - ' . $endDateString);
+        
+        $worksheet->setCellValue('A5', 'Transaksi #');
+        $worksheet->setCellValue('B5', 'Tanggal');
+        $worksheet->setCellValue('C5', 'WO #');
+        $worksheet->setCellValue('D5', 'Nopol');
+        $worksheet->setCellValue('E5', 'Invoice #');
+        $worksheet->setCellValue('F5', 'Description');
+        $worksheet->setCellValue('G5', 'Memo');
+        $worksheet->setCellValue('H5', 'Debet');
+        $worksheet->setCellValue('I5', 'Kredit');
+        $counter = 7;
+
+        $totalDebit = '0.00';
+        $totalCredit = '0.00';
+        foreach ($transactionJournalSummary->dataProvider->data as $header) {
+            $debitAmount = $header->debet_kredit == "D" ? CHtml::encode(CHtml::value($header, 'total')) : 0;
+            $creditAmount = $header->debet_kredit == "K" ? CHtml::encode(CHtml::value($header, 'total')) : 0;
+            $workOrderExpenseHeader = WorkOrderExpenseHeader::model()->findByAttributes(array('transaction_number' => $header->kode_transaksi));
+            $registrationTransaction = RegistrationTransaction::model()->findByPk(array('id' => $workOrderExpenseHeader->registration_transaction_id)); 
+            $invoiceHeader = InvoiceHeader::model()->findByAttributes(array(
+                'registration_transaction_id' => $registrationTransaction->id, 
+                'user_id_cancelled' => null,
+            ));
+            
+            $worksheet->setCellValue("A{$counter}", CHtml::encode(CHtml::value($header, 'kode_transaksi')));
+            $worksheet->setCellValue("B{$counter}", CHtml::encode(CHtml::value($header, 'tanggal_transaksi')));
+            $worksheet->setCellValue("C{$counter}", CHtml::encode(CHtml::value($registrationTransaction, 'work_order_number')));
+            $worksheet->setCellValue("D{$counter}", CHtml::encode(CHtml::value($registrationTransaction, 'vehicle.plate_number')));
+            $worksheet->setCellValue("E{$counter}", CHtml::encode(CHtml::value($invoiceHeader, 'invoice_number')));
+            $worksheet->setCellValue("F{$counter}", CHtml::encode(CHtml::value($header, 'transaction_subject')));
+            $worksheet->setCellValue("G{$counter}", CHtml::encode(CHtml::value($header, 'remark')));
+            $worksheet->setCellValue("H{$counter}", $debitAmount);
+            $worksheet->setCellValue("I{$counter}", $creditAmount);
+
+            $totalDebit += $debitAmount;
+            $totalCredit += $creditAmount;
+            $counter++;
+        }
+        
+        $worksheet->getStyle("A{$counter}:I{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle("A{$counter}:I{$counter}")->getFont()->setBold(true);
+        
+        $worksheet->setCellValue("G{$counter}", 'TOTAL');
+        $worksheet->setCellValue("H{$counter}", $totalDebit);
+        $worksheet->setCellValue("I{$counter}", $totalCredit);
+
+        for ($col = 'A'; $col !== 'Z'; $col++) {
+            $objPHPExcel->getActiveSheet()
+            ->getColumnDimension($col)
+            ->setAutoSize(true);
+        }
+
+        ob_end_clean();
+        // We'll be outputting an excel file
+        header('Content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="journal_transaction_detail.xls"');
+        header('Cache-Control: max-age=0');
+        
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+        $objWriter->save('php://output');
+
+        Yii::app()->end();
+    }
+    
     protected function saveToExcelAssetSummary($transactionJournalData, $startDate, $endDate, $branchId, $transactionTypeLiteral) {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
