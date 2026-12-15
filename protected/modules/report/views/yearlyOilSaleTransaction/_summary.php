@@ -74,7 +74,7 @@
                             
                     <?php $invoiceTotalSum = array_sum($invoiceTotals); ?>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $invoiceTotalSum)); ?></td>
-                    <?php $invoiceMean = $multiplier * ($invoiceTotalSum / $maxMonthNum); ?>
+                    <?php $invoiceMean = $multiplier * $invoiceTotalSum / $maxMonthNum; ?>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $invoiceMean)); ?></td>
                     <?php $invoiceMinAmount = min($invoiceTotals); ?>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $invoiceMinAmount)); ?></td>
