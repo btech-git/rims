@@ -61,7 +61,7 @@ class PaymentInComponent extends CComponent {
 
         $detail = new PaymentInDetail;
         $detail->registration_transaction_id = $registrationId;
-        $detail->downpayment_amount = $registrationTransaction->downpayment_amount;
+        $detail->downpayment_amount = $registrationTransaction->downpayment_remaining_amount;
         $this->details[] = $detail;
     }
 

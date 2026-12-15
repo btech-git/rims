@@ -275,6 +275,8 @@ class BodyRepairRegistrationController extends Controller {
             $bodyRepairRegistration->header->downpayment_created_datetime = date('Y-m-d H:i:s');
             $bodyRepairRegistration->header->user_id_created_downpayment = Yii::app()->user->id;
             $bodyRepairRegistration->header->is_downpayment_paid = 0;
+            $bodyRepairRegistration->header->downpayment_paid_amount = $bodyRepairRegistration->header->downpaymentPaidAmount;
+            $bodyRepairRegistration->header->downpayment_remaining_amount = $bodyRepairRegistration->header->downpayment_amount - $bodyRepairRegistration->header->downpayment_paid_amount;
             $bodyRepairRegistration->header->downpayment_status = 'Issued';
         }
 

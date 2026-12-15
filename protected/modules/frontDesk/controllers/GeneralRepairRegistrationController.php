@@ -231,6 +231,8 @@ class GeneralRepairRegistrationController extends Controller {
             $generalRepairRegistration->header->downpayment_created_datetime = date('Y-m-d H:i:s');
             $generalRepairRegistration->header->user_id_created_downpayment = Yii::app()->user->id;
             $generalRepairRegistration->header->is_downpayment_paid = 0;
+            $generalRepairRegistration->header->downpayment_paid_amount = $generalRepairRegistration->header->downpaymentPaidAmount;
+            $generalRepairRegistration->header->downpayment_remaining_amount = $generalRepairRegistration->header->downpayment_amount - $generalRepairRegistration->header->downpayment_paid_amount;
             $generalRepairRegistration->header->downpayment_status = 'Issued';
         }
 

@@ -158,57 +158,87 @@ class SaleRetailCustomerController extends Controller {
         $worksheet = $objPHPExcel->setActiveSheetIndex(0);
         $worksheet->setTitle('Penjualan per Pelanggan');
 
-        $worksheet->mergeCells('A1:D1');
-        $worksheet->mergeCells('A2:D2');
-        $worksheet->mergeCells('A3:D3');
+        $worksheet->mergeCells('A1:F1');
+        $worksheet->mergeCells('A2:F2');
+        $worksheet->mergeCells('A3:F3');
 
-        $worksheet->getStyle('A1:D6')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $worksheet->getStyle('A1:D6')->getFont()->setBold(true);
+        $worksheet->getStyle('A1:F5')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('A1:F5')->getFont()->setBold(true);
 
         $branch = Branch::model()->findByPk($branchId);
         $worksheet->setCellValue('A1', 'Raperind Motor ' . CHtml::value($branch, 'name'));
         $worksheet->setCellValue('A2', 'Penjualan per Pelanggan Summary');
         $worksheet->setCellValue('A3', Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($startDate)) . ' - ' . Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate)));
 
-        $worksheet->getStyle('A5:D5')->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle('A5:F5')->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
 
         $worksheet->setCellValue('A5', 'ID');
         $worksheet->setCellValue('B5', 'Customer');
         $worksheet->setCellValue('C5', 'Type');
         $worksheet->setCellValue('D5', 'Total Sales');
+        $worksheet->setCellValue('E5', 'Total Payment');
+        $worksheet->setCellValue('F5', 'Total Outstanding');
 
-        $worksheet->getStyle('A6:D6')->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle('A5:F5')->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
 
-        $counter = 7;
+        $counter = 6;
         
-        $totalIndividual = Customer::getTotalSaleIndividual($startDate, $endDate, $branchId, $taxValue);
-        $worksheet->setCellValue("B{$counter}", 'Individual');
-        $worksheet->setCellValue("D{$counter}", $totalIndividual);
+        $totalInvoiceIndividual = Customer::getTotalReportSaleIndividual($startDate, $endDate, $branchId, $taxValue); 
+        $totalPaymentIndividual = Customer::getTotalReportPaymentIndividual($startDate, $endDate, $branchId, $taxValue);
+        $totalRemainingIndividual = Customer::getTotalReportRemainingIndividual($startDate, $endDate, $branchId, $taxValue);
+        $worksheet->mergeCells("A{$counter}:C{$counter}");
+        
+        $worksheet->setCellValue("A{$counter}", 'Individual');
+        $worksheet->setCellValue("D{$counter}", $totalInvoiceIndividual);
+        $worksheet->setCellValue("E{$counter}", $totalPaymentIndividual);
+        $worksheet->setCellValue("F{$counter}", $totalRemainingIndividual);
             
         $counter++;
             
-        $totalSale = 0.00;
+        $totalSale = '0.00';
+        $totalPayment = '0.00';
+        $totalReceivable = '0.00';
         foreach ($customerSaleReport as $i => $dataItem) {
             $grandTotal = $dataItem['grand_total'];
-            $worksheet->getStyle("D{$counter}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+            $paymentAmount = CHtml::encode($dataItem['payment_amount']);
+            $paymentLeft = CHtml::encode($dataItem['payment_left']);
 
             $worksheet->setCellValue("A{$counter}", $dataItem['customer_id']);
             $worksheet->setCellValue("B{$counter}", $dataItem['customer_name']);
             $worksheet->setCellValue("C{$counter}", $dataItem['customer_type']);
             $worksheet->setCellValue("D{$counter}", $grandTotal);
+            $worksheet->setCellValue("E{$counter}", $paymentAmount);
+            $worksheet->setCellValue("F{$counter}", $paymentLeft);
+            
+            $totalSale += $grandTotal;
+            $totalPayment += $paymentAmount;
+            $totalReceivable += $paymentLeft;
 
             $counter++;
             
-            $totalSale += $grandTotal;
         }
 
-        $worksheet->getStyle("A{$counter}:D{$counter}")->getFont()->setBold(true);
-
-        $worksheet->getStyle("A{$counter}:D{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
-        $worksheet->getStyle("A{$counter}:D{$counter}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
-        $worksheet->setCellValue("B{$counter}", 'Total');
+        $worksheet->getStyle("A{$counter}:F{$counter}")->getFont()->setBold(true);
+        $worksheet->getStyle("A{$counter}:F{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->mergeCells("A{$counter}:B{$counter}");
+        
+        $worksheet->setCellValue("A{$counter}", 'Total PT');
         $worksheet->setCellValue("C{$counter}", 'Rp');
-        $worksheet->setCellValue("D{$counter}", $totalSale + $totalIndividual);
+        $worksheet->setCellValue("D{$counter}", $totalSale);
+        $worksheet->setCellValue("E{$counter}", $totalPayment);
+        $worksheet->setCellValue("F{$counter}", $totalReceivable);
+
+        $counter++;
+
+        $worksheet->getStyle("A{$counter}:F{$counter}")->getFont()->setBold(true);
+        $worksheet->getStyle("A{$counter}:F{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->mergeCells("A{$counter}:B{$counter}");
+        
+        $worksheet->setCellValue("A{$counter}", 'Total PT + Retail');
+        $worksheet->setCellValue("C{$counter}", 'Rp');
+        $worksheet->setCellValue("D{$counter}", $totalSale + $totalInvoiceIndividual);
+        $worksheet->setCellValue("E{$counter}", $totalPayment + $totalPaymentIndividual);
+        $worksheet->setCellValue("F{$counter}", $totalReceivable + $totalRemainingIndividual);
 
         $counter++;
 

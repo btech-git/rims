@@ -85,10 +85,16 @@ Yii::app()->clientScript->registerCss('_report', '
     
     <tfoot>
         <tr>
-            <td style="text-align: right" colspan="3">Total</td>
-            <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalSale + $totalInvoiceIndividual)); ?></td>
+            <td style="text-align: right" colspan="3">Total Customer PT</td>
+            <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalSale)); ?></td>
             <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalPayment)); ?></td>
             <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalReceivable)); ?></td>
+        </tr>
+        <tr>
+            <td style="text-align: right" colspan="3">Total Retail + PT</td>
+            <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalSale + $totalInvoiceIndividual)); ?></td>
+            <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalPayment + $totalPaymentIndividual)); ?></td>
+            <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalReceivable + $totalRemainingIndividual)); ?></td>
         </tr>
     </tfoot>
 </table>

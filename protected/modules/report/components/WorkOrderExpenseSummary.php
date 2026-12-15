@@ -30,9 +30,9 @@ class WorkOrderExpenseSummary extends CComponent {
         $this->dataProvider->criteria->order = $this->dataProvider->sort->orderBy;
     }
 
-    public function setupFilter($startDate, $endDate, $branchId, $supplierName) {
+    public function setupFilter($startDate, $endDate, $branchId) {
         $this->dataProvider->criteria->addBetweenCondition('t.transaction_date', $startDate, $endDate);
         $this->dataProvider->criteria->compare('t.branch_id', $branchId);
-        $this->dataProvider->criteria->compare('supplier.name', $supplierName, true);
+//        $this->dataProvider->criteria->compare('supplier.name', $supplierName, true);
     }
 }

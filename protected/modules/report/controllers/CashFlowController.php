@@ -118,6 +118,53 @@ class CashFlowController extends Controller {
         ));
     }
     
+    public function actionTransactionInfo($cashflowPosition, $year) {
+        set_time_limit(0);
+        ini_set('memory_limit', '1024M');
+
+        $startDate = $year . '-01-01';
+        $endDate = $year . '-12-31';
+        
+        $coas = Coa::model()->findAll(array(
+            'with' => 'coaSubCategory', 
+            'condition' => "coaSubCategory.cashflow_position IS NOT NULL AND coaSubCategory.cashflow_position = :cashflow_position", 
+            'params' => array(':cashflow_position' => $cashflowPosition),
+            'order' => 'coaSubCategory.cashflow_position ASC, t.code ASC',
+        )); 
+        
+        $coaIds = array_map(function($coa) { return $coa->id; }, $coas);
+        $workingSheetBeginningBalances = JurnalUmum::getWorkingSheetBeginningBalances($coaIds, $startDate);
+        $workingSheetBalances = JurnalUmum::getWorkingSheetBalances($coaIds, $startDate, $endDate);
+        
+        $workingSheetReportData = array();
+        
+        foreach ($workingSheetBeginningBalances as $workingSheetBeginningBalanceItem) {
+            $workingSheetReportData[$workingSheetBeginningBalanceItem['coa_id']]['beginning_balance'] = $workingSheetBeginningBalanceItem['beginning_balance'];
+        }
+        
+        foreach ($workingSheetBalances as $workingSheetBalanceItem) {
+            $workingSheetReportData[$workingSheetBalanceItem['coa_id']]['debit_total'] = $workingSheetBalanceItem['debit_total'];
+            $workingSheetReportData[$workingSheetBalanceItem['coa_id']]['credit_total'] = $workingSheetBalanceItem['credit_total'];
+        }
+
+//        if (isset($_GET['SaveToExcel'])) {
+//            $this->saveToExcelTransactionInfo(array(
+//                'dataProvider' => $dataProvider,
+//                'startDate' => $startDate,
+//                'endDate' => $endDate,
+//                'branchId' => $branchId,
+//                'customerId' => $customerId,
+//            ));
+//        }
+
+        $this->render('transactionInfo', array(
+            'workingSheetReportData' => $workingSheetReportData,
+            'year' => $year,
+            'coas' => $coas,
+            'cashflowPosition' => $cashflowPosition,
+        ));
+    }
+
     protected function saveToExcel($cashFlowReportData, $year, $yearNow) {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');

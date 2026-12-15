@@ -35,15 +35,27 @@
                 'value' => 'CHtml::encode(CHtml::value($data, "vehicle.carMakeModelSubCombination"))',
             ),
             'vehicle.plate_number',
-            array(
-                'name' => 'downpayment_note',
-                'header' => 'Note',
-                'value' => '$data->downpayment_note',
-            ),
+//            array(
+//                'name' => 'downpayment_note',
+//                'header' => 'Note',
+//                'value' => '$data->downpayment_note',
+//            ),
             array(
                 'name' => 'downpayment_amount', 
                 'header' => 'Amount',
                 'value' => 'AppHelper::formatMoney($data->downpayment_amount)',
+                'htmlOptions' => array('style' => 'text-align: right'),
+            ),
+            array(
+                'name' => 'downpayment_paid_amount', 
+                'header' => 'Paid',
+                'value' => 'AppHelper::formatMoney($data->downpayment_paid_amount)',
+                'htmlOptions' => array('style' => 'text-align: right'),
+            ),
+            array(
+                'name' => 'downpayment_remaining_amount', 
+                'header' => 'Remaining',
+                'value' => 'AppHelper::formatMoney($data->downpayment_remaining_amount)',
                 'htmlOptions' => array('style' => 'text-align: right'),
             ),
             array(

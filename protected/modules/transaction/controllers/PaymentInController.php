@@ -792,9 +792,17 @@ class PaymentInController extends Controller {
                             }
                             
                             if ($paymentIn->payment_category == 'Downpayment' && $detail->downpayment_amount > 0) {
-                                $registrationTransaction->is_downpayment_paid = 1;
-                                $registrationTransaction->downpayment_status = 'PAID';
-                                $registrationTransaction->update(array('is_downpayment_paid', 'downpayment_status'));
+                                $registrationTransaction->downpayment_paid_amount = $registrationTransaction->downpaymentPaidAmount;
+                                $registrationTransaction->downpayment_remaining_amount = $registrationTransaction->downpayment_amount - $registrationTransaction->downpayment_paid_amount;
+                                
+                                if ($registrationTransaction->downpayment_remaining_amount > 0) {
+                                    $registrationTransaction->is_downpayment_paid = 0;
+                                    $registrationTransaction->downpayment_status = 'PARTIAL PAID';
+                                } else {
+                                    $registrationTransaction->is_downpayment_paid = 1;
+                                    $registrationTransaction->downpayment_status = 'PAID';                                    
+                                }
+                                $registrationTransaction->update(array('downpayment_paid_amount', 'downpayment_remaining_amount', 'is_downpayment_paid', 'downpayment_status'));
                             }
                             
                             if ($paymentIn->payment_category == 'Own Risk'  && $detail->own_risk_amount > 0) {
