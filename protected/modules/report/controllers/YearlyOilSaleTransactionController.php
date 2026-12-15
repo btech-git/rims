@@ -268,7 +268,7 @@ class YearlyOilSaleTransactionController extends Controller {
             $invoiceTotalSum = array_sum($invoiceTotals);
             $worksheet->setCellValue("{$columnCounter}{$counter}", $invoiceTotalSum);
             $columnCounter++;
-            $invoiceMean = $multiplier * ($invoiceTotalSum / $maxMonthNum);
+            $invoiceMean = $invoiceTotalSum / $maxMonthNum;
             $worksheet->setCellValue("{$columnCounter}{$counter}", round($invoiceMean, 2));
             $columnCounter++;
             $invoiceMinAmount = min($invoiceTotals);
