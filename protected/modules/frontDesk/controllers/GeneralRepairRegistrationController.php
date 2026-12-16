@@ -282,6 +282,10 @@ class GeneralRepairRegistrationController extends Controller {
             'is_body_repair' => 0
         ));
         $registrationMemos = RegistrationMemo::model()->findAllByAttributes(array('registration_transaction_id' => $id));
+        $saleInvoiceInsuranceOwnRisk = SaleInvoiceInsuranceOwnRisk::model()->findByAttributes(array(
+            'registration_transaction_id' => $id, 
+            'user_id_cancelled' => null,
+        ));
 
         if (isset($_POST['SubmitMemo']) && !empty($_POST['Memo'])) {
             $registrationMemo = new RegistrationMemo();
@@ -323,6 +327,7 @@ class GeneralRepairRegistrationController extends Controller {
             'services' => $services,
             'products' => $products,
             'registrationMemos' => $registrationMemos,
+            'saleInvoiceInsuranceOwnRisk' => $saleInvoiceInsuranceOwnRisk,
             'memo' => $memo,
         ));
     }
