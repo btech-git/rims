@@ -226,6 +226,9 @@ class Supplier extends CActiveRecord {
 
         return new CActiveDataProvider($this, array(
             'criteria' => $criteria,
+            'sort' => array(
+                'defaultOrder' => 't.name ASC, t.company ASC',
+            ),
             'pagination' => array(
                 'pageSize' => 100,
             ),

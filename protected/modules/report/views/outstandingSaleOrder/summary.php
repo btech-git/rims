@@ -174,11 +174,11 @@ Yii::app()->clientScript->registerScript('report', '
             </div>
 
             <div class="right">
-                <?php $this->widget('system.web.widgets.pagers.CLinkPager', array(
+                <?php /*$this->widget('system.web.widgets.pagers.CLinkPager', array(
                     'itemCount' => $outstandingSaleOrderSummary->dataProvider->pagination->itemCount,
                     'pageSize' => $outstandingSaleOrderSummary->dataProvider->pagination->pageSize,
                     'currentPage' => $outstandingSaleOrderSummary->dataProvider->pagination->getCurrentPage(false),
-                )); ?>
+                ));*/ ?>
             </div>
             <div class="clear"></div>
         </div>

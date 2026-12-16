@@ -301,10 +301,10 @@ Yii::app()->clientScript->registerScript('report', '
 <br/>
 
 <div class="right">
-    <?php $this->widget('system.web.widgets.pagers.CLinkPager', array(
+    <?php /*$this->widget('system.web.widgets.pagers.CLinkPager', array(
         'itemCount' => $transactionJournalCount,
         'pageSize' => $pageSize,
         'currentPage' => $currentPage - 1,
-    )); ?>
+    ));*/ ?>
 </div>
 <div class="clear"></div>

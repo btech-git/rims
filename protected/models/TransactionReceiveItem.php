@@ -578,7 +578,7 @@ class TransactionReceiveItem extends MonthlyTransactionActiveRecord {
         return $resultSet;
     }
     
-    public static function getPayableIncomingDueDate($supplierName, $startDate, $endDate, $supplierPaymentTerm, $startDueDate, $endDueDate) {
+    public static function getPayableIncomingDueDate($supplierId, $startDate, $endDate, $supplierPaymentTerm, $startDueDate, $endDueDate) {
         $supplierConditionSql = '';
         $supplierPaymentTermConditionSql = '';
         $dueDateConditionSql = '';
@@ -588,9 +588,9 @@ class TransactionReceiveItem extends MonthlyTransactionActiveRecord {
             ':end_date' => $endDate,
         );
         
-        if (!empty($supplierName)) {
-            $supplierConditionSql = ' AND s.name LIKE :supplier_name';
-            $params[':supplier_name'] = "%{$supplierName}%";
+        if (!empty($supplierId)) {
+            $supplierConditionSql = ' AND r.supplier_id = :supplier_id';
+            $params[':supplier_id'] = $supplierId;
         }
         
         if (!empty($supplierPaymentTerm)) {

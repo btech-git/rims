@@ -512,4 +512,34 @@ class TransactionPurchaseOrder extends MonthlyTransactionActiveRecord {
 
         return (int)$diff;
     }
+    
+    public function getTotalInvoiceAmount() {
+        $total = '0.00';
+        
+        foreach($this->transactionReceiveItems as $receiveItem) {
+            $total += $receiveItem->invoice_grand_total;
+        }
+        
+        return $total;
+    }
+    
+    public function getTotalInvoicePayment() {
+        $total = '0.00';
+        
+        foreach($this->transactionReceiveItems as $receiveItem) {
+            $total += $receiveItem->invoice_payment_amount;
+        }
+        
+        return $total;        
+    }
+    
+    public function getTotalInvoiceRemaining() {
+        $total = '0.00';
+        
+        foreach($this->transactionReceiveItems as $receiveItem) {
+            $total += $receiveItem->invoice_payment_remaining;
+        }
+        
+        return $total;        
+    }
 }

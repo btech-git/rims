@@ -2,10 +2,10 @@
 Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/transaction/report.css');
 
 Yii::app()->clientScript->registerCss('_report', '
-    .width1-1 { width: 10% }
+    .width1-1 { width: 30% }
     .width1-2 { width: 7% }
-    .width1-3 { width: 8% }
-    .width1-4 { width: 15% }
+    .width1-3 { width: 7% }
+    .width1-4 { width: 10% }
     .width1-5 { width: 10% }
     .width1-6 { width: 10% }
     .width1-7 { width: 10% }

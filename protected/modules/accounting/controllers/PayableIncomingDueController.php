@@ -22,14 +22,18 @@ class PayableIncomingDueController extends Controller {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
         
-        $supplierName = (isset($_GET['SupplierName'])) ? $_GET['SupplierName'] : '';
+        $supplierId = (isset($_GET['SupplierId'])) ? $_GET['SupplierId'] : '';
         $startDate = (isset($_GET['StartDate'])) ? $_GET['StartDate'] : date('Y-m-d');
         $endDate = (isset($_GET['EndDate'])) ? $_GET['EndDate'] : date('Y-m-d');
         $supplierPaymentTerm = (isset($_GET['SupplierPaymentTerm'])) ? $_GET['SupplierPaymentTerm'] : '';
         $startDueDate = (isset($_GET['StartDueDate'])) ? $_GET['StartDueDate'] : '';
         $endDueDate = (isset($_GET['EndDueDate'])) ? $_GET['EndDueDate'] : '';
         
-        $payableIncomingDueDate = TransactionReceiveItem::getPayableIncomingDueDate($supplierName, $startDate, $endDate, $supplierPaymentTerm, $startDueDate, $endDueDate);
+        $supplier = Search::bind(new Supplier('search'), isset($_GET['Supplier']) ? $_GET['Supplier'] : array());
+        $supplierDataProvider = $supplier->search();
+        $supplierDataProvider->pagination->pageVar = 'page_dialog';
+
+        $payableIncomingDueDate = TransactionReceiveItem::getPayableIncomingDueDate($supplierId, $startDate, $endDate, $supplierPaymentTerm, $startDueDate, $endDueDate);
         
         if (isset($_GET['ResetFilter'])) {
             $this->redirect(array('summary'));
@@ -41,7 +45,9 @@ class PayableIncomingDueController extends Controller {
         
         $this->render('index', array(
             'payableIncomingDueDate' => $payableIncomingDueDate,
-            'supplierName' => $supplierName,
+            'supplierId' => $supplierId,
+            'supplier' => $supplier,
+            'supplierDataProvider' => $supplierDataProvider,
             'startDate' => $startDate,
             'endDate' => $endDate,
             'supplierPaymentTerm' => $supplierPaymentTerm,

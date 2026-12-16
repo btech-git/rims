@@ -22,31 +22,41 @@ class ReceivableIncomingDueController extends Controller {
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
         
-        $customerName = (isset($_GET['CustomerName'])) ? $_GET['CustomerName'] : '';
+        $customerId = (isset($_GET['CustomerId'])) ? $_GET['CustomerId'] : '';
         $startDate = (isset($_GET['StartDate'])) ? $_GET['StartDate'] : date('Y-m-d');
         $endDate = (isset($_GET['EndDate'])) ? $_GET['EndDate'] : date('Y-m-d');
         $customerPaymentTerm = (isset($_GET['CustomerPaymentTerm'])) ? $_GET['CustomerPaymentTerm'] : '';
         $startDueDate = (isset($_GET['StartDueDate'])) ? $_GET['StartDueDate'] : '';
         $endDueDate = (isset($_GET['EndDueDate'])) ? $_GET['EndDueDate'] : '';
+        $tabIndex = (isset($_GET['TabIndex'])) ? $_GET['TabIndex'] : 0;
         
-        $receivableIncomingDueDate = InvoiceHeader::getReceivableIncomingDueDate($customerName, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate);
+        $customer = Search::bind(new Customer('search'), isset($_GET['Customer']) ? $_GET['Customer'] : array());
+        $customerDataProvider = $customer->search();
+        $customerDataProvider->pagination->pageVar = 'page_dialog';
+        
+        $companyReceivableIncomingDueDate = InvoiceHeader::getCompanyReceivableIncomingDueDate($customerId, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate);
+        $individualReceivableIncomingDueDate = InvoiceHeader::getIndividualReceivableIncomingDueDate($customerId, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate);
         
         if (isset($_GET['ResetFilter'])) {
             $this->redirect(array('summary'));
         }
         
         if (isset($_GET['SaveExcel'])) {
-            $this->saveToExcel($receivableIncomingDueDate);
+            $this->saveToExcel($companyReceivableIncomingDueDate);
         }
         
         $this->render('index', array(
-            'receivableIncomingDueDate' => $receivableIncomingDueDate,
-            'customerName' => $customerName,
+            'companyReceivableIncomingDueDate' => $companyReceivableIncomingDueDate,
+            'individualReceivableIncomingDueDate' => $individualReceivableIncomingDueDate,
+            'customerId' => $customerId,
+            'customer' => $customer,
+            'customerDataProvider' => $customerDataProvider,
             'startDate' => $startDate,
             'endDate' => $endDate,
             'customerPaymentTerm' => $customerPaymentTerm,
             'startDueDate' => $startDueDate,
             'endDueDate' => $endDueDate,
+            'tabIndex' => $tabIndex,
         ));
     }
     

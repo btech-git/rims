@@ -1,3 +1,7 @@
+<div class="reportDisplay">
+    <?php echo 'Displaying ' . count($companyReceivableIncomingDueDate) . ' result(s).'; ?>
+</div>
+
 <div style="font-weight: bold; text-align: center">
     <div style="font-size: larger">Raperind Motor</div>
     <div style="font-size: larger">Data Piutang Jatuh Tempo</div>
@@ -25,7 +29,7 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach($receivableIncomingDueDate as $i => $dataItem): ?>
+            <?php foreach($companyReceivableIncomingDueDate as $i => $dataItem): ?>
                 <tr>
                     <td><?php echo CHtml::encode($i + 1); ?></td>
                     <td>
@@ -40,10 +44,10 @@
                     <td>
                         <?php echo CHtml::link(CHtml::encode($dataItem['payment_number']), array(
                             "/transaction/paymentIn/show", 
-                        "id" => $dataItem['payment_id']
+                            "id" => $dataItem['payment_id']
                         ), array('target' => '_blank')); ?>
                     </td>
-                    <td><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['payment_date']))); ?></td>
+                    <td><?php echo empty($dataItem['payment_id']) ? '' : CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['payment_date']))); ?></td>
                     <td><?php echo CHtml::encode($dataItem['customer']); ?></td>
                     <td><?php echo CHtml::encode($dataItem['plate_number']); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $dataItem['total_price'])); ?></td>

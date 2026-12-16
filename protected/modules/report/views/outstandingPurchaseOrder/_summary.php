@@ -40,13 +40,20 @@
                 <th class="width1-4">Supplier</th>
                 <th class="width1-5">Type</th>
                 <th class="width1-6">Status</th>
-                <th class="width1-7">Total (Rp)</th>
                 <th class="width1-8">Receive #</th>
                 <th class="width1-9">Invoice #</th>
                 <th class="width1-10">Payment #</th>
+                <th class="width1-7">Total PO (Rp)</th>
+                <th class="width1-7">Total Invoice (Rp)</th>
+                <th class="width1-7">Total Payment (Rp)</th>
+                <th class="width1-7">Remaining (Rp)</th>
             </tr>
         </thead>
         <tbody>
+            <?php $totalPurchaseAmount = '0.00'; ?>
+            <?php $totalInvoiceAmount = '0.00'; ?>
+            <?php $totalPaymentAmount = '0.00'; ?>
+            <?php $totalRemainingAmount = '0.00'; ?>
             <?php foreach ($outstandingPurchaseOrderSummary->dataProvider->data as $i => $header): ?>
                 <?php $receiveItems = $header->transactionReceiveItems; ?>
                 <?php $receiveItemCodeNumbers = array_map(function($receiveItem) { return $receiveItem->receive_item_no; }, $receiveItems); ?>
@@ -67,14 +74,44 @@
                     <td><?php echo CHtml::encode(CHtml::value($header, 'supplier.name')); ?></td>
                     <td><?php echo CHtml::encode($header->getPurchaseStatus($header->purchase_type)); ?></td>
                     <td><?php echo CHtml::encode(CHtml::value($header, 'status_document')); ?></td>
-                    <td style="text-align: right">
-                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', CHtml::value($header, 'total_price'))); ?>
-                    </td>
                     <td><?php echo CHtml::encode(implode(', ', $receiveItemCodeNumbers)); ?></td>
                     <td><?php echo CHtml::encode(implode(', ', $invoiceCodeNumbers)); ?></td>
                     <td><?php echo CHtml::encode(implode(', ', $paymentOutCodeNumbers)); ?></td>
+                    <td style="text-align: right">
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', CHtml::value($header, 'total_price'))); ?>
+                    </td>
+                    <td style="text-align: right">
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', CHtml::value($header, 'totalInvoiceAmount'))); ?>
+                    </td>
+                    <td style="text-align: right">
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', CHtml::value($header, 'totalInvoicePayment'))); ?>
+                    </td>
+                    <td style="text-align: right">
+                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', CHtml::value($header, 'totalInvoiceRemaining'))); ?>
+                    </td>
                 </tr>
+                <?php $totalPurchaseAmount += CHtml::value($header, 'total_price'); ?>
+                <?php $totalInvoiceAmount += CHtml::value($header, 'totalInvoiceAmount'); ?>
+                <?php $totalPaymentAmount += CHtml::value($header, 'totalInvoicePayment'); ?>
+                <?php $totalRemainingAmount += CHtml::value($header, 'totalInvoiceRemaining'); ?>
             <?php endforeach; ?>
         </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="9">TOTAL</td>
+                <td style="text-align: right">
+                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalPurchaseAmount)); ?>
+                </td>
+                <td style="text-align: right">
+                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalInvoiceAmount)); ?>
+                </td>
+                <td style="text-align: right">
+                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalPaymentAmount)); ?>
+                </td>
+                <td style="text-align: right">
+                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $totalRemainingAmount)); ?>
+                </td>
+            </tr>
+        </tfoot>
     </table>
 </div>

@@ -105,10 +105,10 @@ class OutstandingPurchaseOrderController extends Controller {
 
         $documentProperties = $objPHPExcel->getProperties();
         $documentProperties->setCreator('Raperind Motor');
-        $documentProperties->setTitle('Outstanding Registration');
+        $documentProperties->setTitle('Outstanding Purchase Order');
 
         $worksheet = $objPHPExcel->setActiveSheetIndex(0);
-        $worksheet->setTitle('Outstanding Registration');
+        $worksheet->setTitle('Outstanding Purchase Order');
 
         $worksheet->mergeCells('A1:J1');
         $worksheet->mergeCells('A2:J2');
@@ -119,7 +119,7 @@ class OutstandingPurchaseOrderController extends Controller {
         
         $branch = Branch::model()->findByPk($branchId);
         $worksheet->setCellValue('A1', 'Raperind Motor ' . CHtml::encode(CHtml::value($branch, 'name')));
-        $worksheet->setCellValue('A2', 'Outstanding Registration Transaction');
+        $worksheet->setCellValue('A2', 'Outstanding Purchase Order');
         $worksheet->setCellValue('A3', $startDateFormatted . ' - ' . $endDateFormatted);
 
         $worksheet->getStyle("A5:J5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);

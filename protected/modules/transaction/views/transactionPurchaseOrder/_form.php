@@ -4,11 +4,10 @@
 /* @var $form CActiveForm */
 ?>
 <div class="clearfix page-action">
-    <?php echo CHtml::link('<span class="fa fa-list"></span>Manage',
-        Yii::app()->baseUrl . '/transaction/transactionPurchaseOrder/admin', array(
-            'class' => 'button cbutton right',
-            'visible' => Yii::app()->user->checkAccess("transaction.transactionPurchaseOrder.admin")
-        )) ?>
+    <?php echo CHtml::link('<span class="fa fa-list"></span>Manage', Yii::app()->baseUrl . '/transaction/transactionPurchaseOrder/admin', array(
+        'class' => 'button cbutton right',
+        'visible' => Yii::app()->user->checkAccess("transaction.transactionPurchaseOrder.admin")
+    )); ?>
     <h1>
         <?php if ($purchaseOrder->header->id == "") {
             echo "New";
@@ -616,8 +615,7 @@
             $.ajax({
                 type: "POST",
                 //dataType: "JSON",
-                url: "' . CController::createUrl('ajaxHtmlRemoveDetailSupplier',
-                        array('id' => $purchaseOrder->header->id)) . '",
+                url: "' . CController::createUrl('ajaxHtmlRemoveDetailSupplier', array('id' => $purchaseOrder->header->id)) . '",
                 data: $("form").serialize(),
                 success: function(html) {
                     $("#detail").html(html);	

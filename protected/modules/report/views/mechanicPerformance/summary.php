@@ -194,10 +194,10 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
 <br/>
 
 <div class="right">
-    <?php $this->widget('system.web.widgets.pagers.CLinkPager', array(
+    <?php /*$this->widget('system.web.widgets.pagers.CLinkPager', array(
         'itemCount' => $mechanicPerformanceSummary->dataProvider->pagination->itemCount,
         'pageSize' => $mechanicPerformanceSummary->dataProvider->pagination->pageSize,
         'currentPage' => $mechanicPerformanceSummary->dataProvider->pagination->getCurrentPage(false),
-    )); ?>
+    ));*/ ?>
 </div>
 <div class="clear"></div>

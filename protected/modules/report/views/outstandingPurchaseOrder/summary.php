@@ -8,7 +8,7 @@ Yii::app()->clientScript->registerScript('report', '
     $("#CurrentPage").val("' . ($outstandingPurchaseOrderSummary->dataProvider->pagination->getCurrentPage(false) + 1) . '");
     $("#CurrentSort").val("' . $currentSort . '");
 ');
-//Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/transaction/report.css');
+Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/transaction/report.css');
 ?>
 
 <div class="tab reportTab">
@@ -108,7 +108,7 @@ Yii::app()->clientScript->registerScript('report', '
                                 <div class="small-8 columns">
                                     <?php echo CHtml::textField('SupplierId', $supplierId, array(
                                         'readonly' => true,
-                                        'onclick' => '$("#supplier-dialog").dialog("open"); return false;',
+                                        'onclick' => 'jQuery("#supplier-dialog").dialog("open"); return false;',
                                         'onkeypress' => 'if (event.keyCode == 13) { $("#supplier-dialog").dialog("open"); return false; }'
                                     )); ?>
 
@@ -155,18 +155,18 @@ Yii::app()->clientScript->registerScript('report', '
             </div>
 
             <div class="right">
-                <?php $this->widget('system.web.widgets.pagers.CLinkPager', array(
+                <?php /*$this->widget('system.web.widgets.pagers.CLinkPager', array(
                     'itemCount' => $outstandingPurchaseOrderSummary->dataProvider->pagination->itemCount,
                     'pageSize' => $outstandingPurchaseOrderSummary->dataProvider->pagination->pageSize,
                     'currentPage' => $outstandingPurchaseOrderSummary->dataProvider->pagination->getCurrentPage(false),
-                )); ?>
+                ));*/ ?>
             </div>
             <div class="clear"></div>
         </div>
     </div>
 </div>
 
-<div>
+<div class="grid-view">
     <?php $this->beginWidget('zii.widgets.jui.CJuiDialog', array(
         'id' => 'supplier-dialog',
         // additional javascript options for the dialog plugin
@@ -177,14 +177,15 @@ Yii::app()->clientScript->registerScript('report', '
             'modal' => true,
         ),
     )); ?>
+    <?php echo CHtml::beginForm(); ?>
     <?php $this->widget('zii.widgets.grid.CGridView', array(
         'id' => 'supplier-grid',
         'dataProvider' => $supplierDataProvider,
         'filter' => $supplier,
         'template' => '{items}<div class="clearfix">{summary}{pager}</div>',
-        'pager' => array(
-            'cssFile' => false,
-            'header' => '',
+        'pager'=>array(
+           'cssFile'=>false,
+           'header'=>'',
         ),
         'selectionChanged' => 'js:function(id) {
             $("#SupplierId").val($.fn.yiiGridView.getSelection(id));
@@ -212,5 +213,6 @@ Yii::app()->clientScript->registerScript('report', '
             'mobile_phone',
         ),
     )); ?>
+    <?php echo CHtml::endForm(); ?>
     <?php $this->endWidget('zii.widgets.jui.CJuiDialog'); ?>
 </div>

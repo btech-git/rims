@@ -145,11 +145,11 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                 </div>
 
                 <div class="right">
-                    <?php $this->widget('system.web.widgets.pagers.CLinkPager', array(
+                    <?php /*$this->widget('system.web.widgets.pagers.CLinkPager', array(
                         'itemCount' => $generalLedgerSummary->dataProvider->pagination->itemCount,
                         'pageSize' => $generalLedgerSummary->dataProvider->pagination->pageSize,
                         'currentPage' => $generalLedgerSummary->dataProvider->pagination->getCurrentPage(false),
-                    )); ?>
+                    ));*/ ?>
                 </div>
                 <div class="clear"></div>
             </div>

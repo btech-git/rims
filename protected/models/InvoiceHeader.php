@@ -2927,7 +2927,7 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
         return $resultSet;
     }
     
-    public static function getReceivableIncomingDueDate($customerName, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate) {
+    public static function getCompanyReceivableIncomingDueDate($customerId, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate) {
         $customerConditionSql = '';
         $customerPaymentTermConditionSql = '';
         $dueDateConditionSql = '';
@@ -2937,9 +2937,9 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
             ':end_date' => $endDate,
         );
         
-        if (!empty($customerName)) {
-            $customerConditionSql = ' AND c.name LIKE :customer_name';
-            $params[':customer_name'] = "%{$customerName}%";
+        if (!empty($customerId)) {
+            $customerConditionSql = ' AND i.customer_id = :customer_id';
+            $params[':customer_id'] = $customerId;
         }
         
         if (!empty($customerPaymentTerm)) {
@@ -2966,7 +2966,55 @@ class InvoiceHeader extends MonthlyTransactionActiveRecord {
                     WHERE h.user_id_cancelled IS NULL AND h.status = 'Approved'
                     GROUP BY d.invoice_header_id
                 ) p ON i.id = p.invoice_header_id
-                WHERE due_date BETWEEN :start_date AND :end_date AND payment_left > 100 AND user_id_cancelled IS NULL" . 
+                WHERE due_date BETWEEN :start_date AND :end_date AND payment_left > 100 AND user_id_cancelled IS NULL AND c.customer_type = 'Company'" . 
+                    $customerConditionSql . $customerPaymentTermConditionSql . $dueDateConditionSql . "
+                ORDER BY i.due_date ASC, i.invoice_number ASC";
+                
+        $resultSet = Yii::app()->db->createCommand($sql)->queryAll(true, $params);
+        
+        return $resultSet;
+    }
+    
+    public static function getIndividualReceivableIncomingDueDate($customerId, $startDate, $endDate, $customerPaymentTerm, $startDueDate, $endDueDate) {
+        $customerConditionSql = '';
+        $customerPaymentTermConditionSql = '';
+        $dueDateConditionSql = '';
+        
+        $params = array(
+            ':start_date' => $startDate,
+            ':end_date' => $endDate,
+        );
+        
+        if (!empty($customerId)) {
+            $customerConditionSql = ' AND i.customer_id = :customer_id';
+            $params[':customer_id'] = $customerId;
+        }
+        
+        if (!empty($customerPaymentTerm)) {
+            $customerPaymentTermConditionSql = ' AND c.tenor <= :customer_payment_term';
+            $params[':customer_payment_term'] = $customerPaymentTerm;
+        }
+        
+        if (!empty($startDueDate & $endDueDate)) {
+            $dueDateConditionSql = ' AND i.due_date BETWEEN :start_due_date AND :end_due_date';
+            $params[':start_due_date'] = $startDueDate;
+            $params[':end_due_date'] = $endDueDate;
+        }
+        
+        $sql = "SELECT i.id, i.invoice_number, i.invoice_date, i.due_date, c.name as customer, c.tenor, v.plate_number, p.payment_number, p.payment_date,
+                    i.total_price, i.payment_amount, i.payment_left, p.payment_id
+                FROM " . InvoiceHeader::model()->tableName() . " i 
+                INNER JOIN " . Customer::model()->tableName() . " c ON c.id = i.customer_id
+                INNER JOIN " . Vehicle::model()->tableName() . " v ON v.id = i.vehicle_id
+                LEFT OUTER JOIN (
+                    SELECT d.invoice_header_id, MAX(h.payment_number) AS payment_number, MAX(h.payment_date) AS payment_date, MAX(h.id) AS payment_id,
+                        SUM(d.amount + d.tax_service_amount + d.discount_amount + d.bank_administration_fee + d.merimen_fee + d.downpayment_amount + d.own_risk_amount) AS payment_amount
+                    FROM " . PaymentInDetail::model()->tableName() . " d 
+                    INNER JOIN " . PaymentIn::model()->tableName() . " h ON h.id = d.payment_in_id
+                    WHERE h.user_id_cancelled IS NULL AND h.status = 'Approved'
+                    GROUP BY d.invoice_header_id
+                ) p ON i.id = p.invoice_header_id
+                WHERE due_date BETWEEN :start_date AND :end_date AND payment_left > 100 AND user_id_cancelled IS NULL AND c.customer_type = 'Individual'" . 
                     $customerConditionSql . $customerPaymentTermConditionSql . $dueDateConditionSql . "
                 ORDER BY i.due_date ASC, i.invoice_number ASC";
                 

@@ -109,16 +109,9 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                                         <span class="prefix">Insurance Company</span>
                                     </div>
                                     <div class="small-8 columns">
-                                        <?php echo CHtml::textField('InsuranceCompanyId', $insuranceCompanyId, array(
-                                            'readonly' => true,
-                                            'onclick' => '$("#insurance-company-dialog").dialog("open"); return false;',
-                                            'onkeypress' => 'if (event.keyCode == 13) { $("#insurance-company-dialog").dialog("open"); return false; }'
-                                        )); ?>
-
-                                        <?php echo CHtml::openTag('span', array('id' => 'insurance_name')); ?>
-                                        <?php $insuranceCompany = InsuranceCompany::model()->findByPk($insuranceCompanyId); ?>
-                                        <?php echo CHtml::encode(CHtml::value($insuranceCompany, 'name')); ?>
-                                        <?php echo CHtml::closeTag('span'); ?>    
+                                        <?php echo CHtml::dropDownlist('InsuranceCompanyId', $insuranceCompanyId, CHtml::listData(InsuranceCompany::model()->findAllbyAttributes(array('is_approved' => 1)), 'id','name'), array(
+                                            'empty'=>'-- All Asuransi --',
+                                        )); ?>  
                                     </div>
                                 </div>
                             </div>

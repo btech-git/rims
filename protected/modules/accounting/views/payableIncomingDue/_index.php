@@ -51,7 +51,9 @@
                             "id" => $dataItem['payment_id']
                         ), array('target' => '_blank')); ?>
                     </td>
-                    <td><?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['payment_date']))); ?></td>
+                    <td>
+                        <?php echo empty($dataItem['payment_id']) ? '' : CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($dataItem['payment_date']))); ?>
+                    </td>
                     <td><?php echo CHtml::encode($dataItem['supplier']); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $dataItem['invoice_grand_total'])); ?></td>
                     <td style="text-align: right"><?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $dataItem['payment'])); ?></td>
