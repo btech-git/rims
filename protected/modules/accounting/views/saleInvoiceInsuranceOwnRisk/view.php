@@ -146,23 +146,24 @@ $this->breadcrumbs = array(
                     <tbody>
                         <?php foreach ($model->registrationTransaction->registrationProducts as $i => $detail): ?>
                             <?php if ($detail->product_id != ""): ?>
+                                <?php $product = $detail->product; ?>
                                 <tr>
                                     <td><?php echo $i + 1; ?></td>
-                                    <td><?php echo $detail->product->id; ?></td>
-                                    <td><?php echo $detail->product->manufacturer_code; ?></td>
-                                    <td><?php echo $detail->product->name; ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($product, 'id')); ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($product, 'manufacturer_code')); ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($product, 'name')); ?></td>
                                     <td>
-                                        <?php echo $detail->product->brand->name; ?> - 
-                                        <?php echo $detail->product->subBrand->name; ?> - 
-                                        <?php echo $detail->product->subBrandSeries->name; ?>
+                                        <?php echo CHtml::encode(CHtml::value($product, 'brand.name')); ?> -
+                                        <?php echo CHtml::encode(CHtml::value($product, 'subBrand.name')); ?> - 
+                                        <?php echo CHtml::encode(CHtml::value($product, 'subBrandSeries.name')); ?>                    
                                     </td>
                                     <td>
-                                        <?php echo $detail->product->productMasterCategory->name; ?> -
-                                        <?php echo $detail->product->productSubMasterCategory->name; ?> -
-                                        <?php echo $detail->product->productSubCategory->name; ?>
+                                        <?php echo CHtml::encode(CHtml::value($product, 'productMasterCategory.name')); ?> -
+                                        <?php echo CHtml::encode(CHtml::value($product, 'productSubMasterCategory.name')); ?> - 
+                                        <?php echo CHtml::encode(CHtml::value($product, 'productSubCategory.name')); ?>                    
                                     </td>
                                     <td style="text-align: center"><?php echo $detail->quantity; ?></td>
-                                    <td><?php echo $detail->product->unit->name; ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($product, 'unit.name')); ?></td>
                                 </tr>
                             <?php endif; ?>
                         <?php endforeach; ?>
@@ -185,12 +186,13 @@ $this->breadcrumbs = array(
                     <tbody>
                         <?php foreach ($model->registrationTransaction->registrationServices as $i => $detail): ?>
                             <?php if ($detail->service_id != ""): ?>
+                                <?php $service = $detail->service; ?>
                                 <tr>
                                     <td><?php echo $i + 1; ?></td>
-                                    <td><?php echo $detail->service->id; ?></td>
-                                    <td><?php echo $detail->service->name; ?></td>
-                                    <td><?php echo $detail->service->serviceType->name; ?></td>
-                                    <td><?php echo $detail->service->serviceCategory->name; ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($service, 'id')); ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($service, 'name')); ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($service, 'serviceType.name')); ?></td>
+                                    <td><?php echo CHtml::encode(CHtml::value($service, 'serviceCategory.name')); ?></td>
                                 </tr>
                             <?php endif ?>
                         <?php endforeach; ?>
