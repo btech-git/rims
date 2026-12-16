@@ -187,7 +187,7 @@ $this->breadcrumbs = array(
                             )); ?>
                         <?php endif; ?>
 
-                        <?php if (empty($invoices) && $model->is_downpayment_paid == 0): ?>
+                        <?php if (/*empty($invoices) &&*/ $model->is_downpayment_paid == 0): ?>
                             <?php $downpaymentText = $model->downpayment_amount == 0 ? '<span class="fa fa-plus"></span> Downpayment' : 'Edit DP'; ?>
                             <?php echo CHtml::link($downpaymentText, Yii::app()->baseUrl . '/frontDesk/generalRepairRegistration/addDownpayment?id=' . $model->id, array(
                                 'class' => 'button success left', 
