@@ -33,7 +33,7 @@
                         <Name><?php echo CHtml::value($saleInvoiceDetail, 'service.name'); ?></Name>
                         <Unit>UM.0030</Unit>
                     <?php endif; ?>
-                    <Price><?php echo CHtml::value($saleInvoiceDetail, 'unit_price'); ?></Price>
+                    <Price><?php echo CHtml::value($saleInvoiceDetail, 'unitPriceAfterDiscount'); ?></Price>
                     <Qty><?php echo CHtml::value($saleInvoiceDetail, 'quantity'); ?></Qty>
                     <TotalDiscount>0.00</TotalDiscount>
                     <TaxBase><?php echo CHtml::value($saleInvoiceDetail, 'total_price'); ?></TaxBase>
