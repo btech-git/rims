@@ -65,6 +65,7 @@ class TransactionPurchaseOrder extends MonthlyTransactionActiveRecord {
 
     const CONSTANT = 'PO';
     public $search_product;
+    public $search_payment;
 
     /**
      * @return string the associated database table name
@@ -503,6 +504,18 @@ class TransactionPurchaseOrder extends MonthlyTransactionActiveRecord {
         return $this->search_product = implode('', $products);
     }
     
+    public function getPaymentLists() {
+        $paymentOuts = array();
+
+        foreach ($this->transactionReceiveItems as $receiveItem) {
+            foreach ($receiveItem->payOutDetails as $paymentOut) {
+                $paymentOuts[] = empty($paymentOut->payment_out_id) ? '' : $paymentOut->paymentOut->payment_number . ' - ' . $paymentOut->paymentOut->payment_date . ', ';
+            }
+        }
+
+        return $this->search_payment = implode('', $paymentOuts);
+    }
+    
     public function getOutstandingDays() {
 
         $date1 = new DateTime(date('Y-m-d'));
@@ -517,7 +530,9 @@ class TransactionPurchaseOrder extends MonthlyTransactionActiveRecord {
         $total = '0.00';
         
         foreach($this->transactionReceiveItems as $receiveItem) {
-            $total += $receiveItem->invoice_grand_total;
+            if ($receiveItem->user_id_cancelled == null) {
+                $total += $receiveItem->invoice_grand_total;
+            }
         }
         
         return $total;
@@ -527,7 +542,9 @@ class TransactionPurchaseOrder extends MonthlyTransactionActiveRecord {
         $total = '0.00';
         
         foreach($this->transactionReceiveItems as $receiveItem) {
-            $total += $receiveItem->invoice_payment_amount;
+            if ($receiveItem->user_id_cancelled == null) {
+                $total += $receiveItem->invoice_payment_amount;
+            }
         }
         
         return $total;        
@@ -537,7 +554,9 @@ class TransactionPurchaseOrder extends MonthlyTransactionActiveRecord {
         $total = '0.00';
         
         foreach($this->transactionReceiveItems as $receiveItem) {
-            $total += $receiveItem->invoice_payment_remaining;
+            if ($receiveItem->user_id_cancelled == null) {
+                $total += $receiveItem->invoice_payment_remaining;
+            }
         }
         
         return $total;        

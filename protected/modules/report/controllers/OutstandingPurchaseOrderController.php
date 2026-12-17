@@ -110,20 +110,20 @@ class OutstandingPurchaseOrderController extends Controller {
         $worksheet = $objPHPExcel->setActiveSheetIndex(0);
         $worksheet->setTitle('Outstanding Purchase Order');
 
-        $worksheet->mergeCells('A1:J1');
-        $worksheet->mergeCells('A2:J2');
-        $worksheet->mergeCells('A3:J3');
+        $worksheet->mergeCells('A1:N1');
+        $worksheet->mergeCells('A2:N2');
+        $worksheet->mergeCells('A3:N3');
         
-        $worksheet->getStyle('A1:J5')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $worksheet->getStyle('A1:J5')->getFont()->setBold(true);
+        $worksheet->getStyle('A1:N5')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('A1:N5')->getFont()->setBold(true);
         
         $branch = Branch::model()->findByPk($branchId);
         $worksheet->setCellValue('A1', 'Raperind Motor ' . CHtml::encode(CHtml::value($branch, 'name')));
         $worksheet->setCellValue('A2', 'Outstanding Purchase Order');
         $worksheet->setCellValue('A3', $startDateFormatted . ' - ' . $endDateFormatted);
 
-        $worksheet->getStyle("A5:J5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
-        $worksheet->getStyle("A5:J5")->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle("A5:N5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle("A5:N5")->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
 
         $worksheet->setCellValue('A5', 'No');
         $worksheet->setCellValue('B5', 'PO #');
@@ -131,28 +131,65 @@ class OutstandingPurchaseOrderController extends Controller {
         $worksheet->setCellValue('D5', 'Supplier');
         $worksheet->setCellValue('E5', 'Type');
         $worksheet->setCellValue('F5', 'Status');
-        $worksheet->setCellValue('G5', 'Total (Rp)');
-        $worksheet->setCellValue('H5', 'Receive #');
-        $worksheet->setCellValue('I5', 'Invoice #');
-        $worksheet->setCellValue('J5', 'Payment #');
+        $worksheet->setCellValue('G5', 'Receive #');
+        $worksheet->setCellValue('H5', 'Invoice #');
+        $worksheet->setCellValue('I5', 'Payment #');
+        $worksheet->setCellValue('J5', 'Total PO (Rp)');
+        $worksheet->setCellValue('K5', 'Total Invoice (Rp)');
+        $worksheet->setCellValue('L5', 'Outstanding PO (Rp)');
+        $worksheet->setCellValue('M5', 'Total Payment (Rp)');
+        $worksheet->setCellValue('N5', 'Outstanding Payment (Rp)');
 
         $counter = 6;
 
+        $totalPurchaseAmount = '0.00';
+        $totalInvoiceAmount = '0.00'; 
+        $totalOutstandingPurchase = '0.00'; 
+        $totalPaymentAmount = '0.00'; 
+        $totalRemainingAmount = '0.00'; 
+        
         foreach ($outstandingPurchaseOrderSummary->dataProvider->data as $i => $header) {
             $receiveItems = $header->transactionReceiveItems;
             $receiveItemCodeNumbers = array_map(function($receiveItem) { return $receiveItem->receive_item_no; }, $receiveItems);
             $invoiceCodeNumbers = array_map(function($receiveItem) { return $receiveItem->invoice_number; }, $receiveItems);
-            $worksheet->setCellValue("A{$counter}", CHtml::encode($i + 1));
+            $totalPurchase = CHtml::value($header, 'total_price');
+            $totalInvoice = CHtml::value($header, 'totalInvoiceAmount');
+            $outstandingPurchase = $totalPurchase - $totalInvoice;
+            $totalPayment = CHtml::value($header, 'totalInvoicePayment');
+            $outstandingPayment = CHtml::value($header, 'totalInvoiceRemaining');
+            
+            $worksheet->setCellValue("A{$counter}", $i + 1);
             $worksheet->setCellValue("B{$counter}", CHtml::value($header, 'purchase_order_no'));
             $worksheet->setCellValue("C{$counter}", CHtml::value($header, 'purchase_order_date'));
             $worksheet->setCellValue("D{$counter}", CHtml::value($header, 'supplier.name'));
             $worksheet->setCellValue("E{$counter}", CHtml::value($header, 'purchase_type'));
             $worksheet->setCellValue("F{$counter}", CHtml::value($header, 'status_document'));
-            $worksheet->setCellValue("G{$counter}", CHtml::value($header, 'total_price'));
-            $worksheet->setCellValue("H{$counter}", CHtml::encode(implode(', ', $receiveItemCodeNumbers)));
-            $worksheet->setCellValue("I{$counter}", CHtml::encode(implode(', ', $invoiceCodeNumbers)));
+            $worksheet->setCellValue("G{$counter}", implode(', ', $receiveItemCodeNumbers));
+            $worksheet->setCellValue("H{$counter}", implode(', ', $invoiceCodeNumbers));
+            $worksheet->setCellValue("I{$counter}", $header->paymentLists);
+            $worksheet->setCellValue("J{$counter}", $totalPurchase);
+            $worksheet->setCellValue("K{$counter}", $totalInvoice);
+            $worksheet->setCellValue("L{$counter}", $outstandingPurchase);
+            $worksheet->setCellValue("M{$counter}", $totalPayment);
+            $worksheet->setCellValue("N{$counter}", $outstandingPayment);
+            
+            $totalPurchaseAmount += $totalPurchase;
+            $totalInvoiceAmount += $totalInvoice;
+            $totalOutstandingPurchase += $outstandingPurchase;
+            $totalPaymentAmount += $totalPayment; 
+            $totalRemainingAmount += $outstandingPayment;
+            
             $counter++;
         }
+        $worksheet->getStyle("A{$counter}:N{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle("A{$counter}:N{$counter}")->getFont()->setBold(true);
+
+        $worksheet->setCellValue("I{$counter}", 'TOTAL');
+        $worksheet->setCellValue("J{$counter}", $totalPurchaseAmount);
+        $worksheet->setCellValue("K{$counter}", $totalInvoiceAmount);
+        $worksheet->setCellValue("L{$counter}", $totalOutstandingPurchase);
+        $worksheet->setCellValue("M{$counter}", $totalPaymentAmount);
+        $worksheet->setCellValue("N{$counter}", $totalRemainingAmount);
 
         for ($col = 'A'; $col !== 'Z'; $col++) {
             $objPHPExcel->getActiveSheet()

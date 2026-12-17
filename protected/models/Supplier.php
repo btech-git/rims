@@ -415,7 +415,7 @@ class Supplier extends CActiveRecord {
         
         $sql = "
             SELECT o.purchase_order_no, r.invoice_number, r.invoice_date, r.invoice_grand_total AS total_price, COALESCE(p.amount, 0) AS amount, r.receive_item_no,
-            r.invoice_grand_total - COALESCE(p.amount, 0) AS remaining
+            r.invoice_grand_total - COALESCE(p.amount, 0) AS remaining, r.invoice_due_date, r.invoice_sub_total, r.invoice_tax_nominal
             FROM " . TransactionPurchaseOrder::model()->tableName() . " o
             INNER JOIN " . TransactionReceiveItem::model()->tableName() . " r ON o.id = r.purchase_order_id
             LEFT OUTER JOIN (

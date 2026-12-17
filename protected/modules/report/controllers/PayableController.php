@@ -117,33 +117,37 @@ class PayableController extends Controller {
         $worksheet = $objPHPExcel->setActiveSheetIndex(0);
         $worksheet->setTitle('Faktur Belum Lunas Supplier');
 
-        $worksheet->mergeCells('A1:J1');
-        $worksheet->mergeCells('A2:J2');
-        $worksheet->mergeCells('A3:J3');
+        $worksheet->mergeCells('A1:N1');
+        $worksheet->mergeCells('A2:N2');
+        $worksheet->mergeCells('A3:N3');
 
-        $worksheet->getStyle('A1:J5')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $worksheet->getStyle('A1:J5')->getFont()->setBold(true);
+        $worksheet->getStyle('A1:N5')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('A1:N5')->getFont()->setBold(true);
         
         $branch = Branch::model()->findByPk($branchId);
         $worksheet->setCellValue('A1', 'Raperind Motor ' . CHtml::encode(CHtml::value($branch, 'name')));
         $worksheet->setCellValue('A2', 'Faktur Belum Lunas Supplier');
         $worksheet->setCellValue('A3', 'Per Tanggal ' . Yii::app()->dateFormatter->format('d MMMM yyyy', $endDate));
 
-        $worksheet->getStyle("A5:J5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
-        $worksheet->getStyle("A5:J5")->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle("A5:N5")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+        $worksheet->getStyle("A5:N5")->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
         
         $worksheet->setCellValue('A5', 'Code');
         $worksheet->setCellValue('B5', 'Company');
-        $worksheet->setCellValue('C5', 'Name');
-        $worksheet->setCellValue('D5', 'PO #');
-        $worksheet->setCellValue('E5', 'Invoice #');
-        $worksheet->setCellValue('F5', 'Penerimaan #');
-        $worksheet->setCellValue('G5', 'Tanggal');
-        $worksheet->setCellValue('H5', 'Total');
-        $worksheet->setCellValue('I5', 'Payment');
-        $worksheet->setCellValue('J5', 'Remaining');
+        $worksheet->setCellValue('C5', 'Akun');
+        $worksheet->setCellValue('D5', 'Tanggal');
+        $worksheet->setCellValue('E5', 'Jatuh Tempo');
+        $worksheet->setCellValue('F5', 'Umur (hari)');
+        $worksheet->setCellValue('G5', 'Invoice #');
+        $worksheet->setCellValue('H5', 'PO #');
+        $worksheet->setCellValue('I5', 'Penerimaan #');
+        $worksheet->setCellValue('J5', 'DPP');
+        $worksheet->setCellValue('K5', 'PPn');
+        $worksheet->setCellValue('L5', 'Grand Total');
+        $worksheet->setCellValue('M5', 'Payment');
+        $worksheet->setCellValue('N5', 'Remaining');
 
-        $counter = 7;
+        $counter = 6;
         
         foreach ($payableSummary->dataProvider->data as $header) {
             $payableData = $header->getPayableReport($endDate, $branchId);
@@ -156,17 +160,22 @@ class PayableController extends Controller {
                 $purchase = $payableRow['total_price'];
                 $paymentAmount = $payableRow['amount'];
                 $paymentLeft = $payableRow['remaining'];
+                $agingDays = date_diff(date_create($payableRow['invoice_due_date']), date_create(date('Y-m-d')));
 
                 $worksheet->setCellValue("A{$counter}", $header->code);
                 $worksheet->setCellValue("B{$counter}", $header->company);
-                $worksheet->setCellValue("C{$counter}", $header->name);
-                $worksheet->setCellValue("D{$counter}", $payableRow['purchase_order_no']);
-                $worksheet->setCellValue("E{$counter}", $payableRow['invoice_number']);
-                $worksheet->setCellValue("F{$counter}", $payableRow['receive_item_no']);
-                $worksheet->setCellValue("G{$counter}", $payableRow['invoice_date']);
-                $worksheet->setCellValue("H{$counter}", $purchase);
-                $worksheet->setCellValue("I{$counter}", $paymentAmount);
-                $worksheet->setCellValue("J{$counter}", $paymentLeft);
+                $worksheet->setCellValue("C{$counter}", $header->coa->name);
+                $worksheet->setCellValue("D{$counter}", $payableRow['invoice_date']);
+                $worksheet->setCellValue("E{$counter}", $payableRow['invoice_due_date']);
+                $worksheet->setCellValue("F{$counter}", $agingDays->format("%a days"));
+                $worksheet->setCellValue("G{$counter}", $payableRow['invoice_number']);
+                $worksheet->setCellValue("H{$counter}", $payableRow['purchase_order_no']);
+                $worksheet->setCellValue("I{$counter}", $payableRow['receive_item_no']);
+                $worksheet->setCellValue("J{$counter}", $payableRow['invoice_sub_total']);
+                $worksheet->setCellValue("K{$counter}", $payableRow['invoice_tax_nominal']);
+                $worksheet->setCellValue("L{$counter}", $purchase);
+                $worksheet->setCellValue("M{$counter}", $paymentAmount);
+                $worksheet->setCellValue("N{$counter}", $paymentLeft);
 
                 $totalPurchase += $purchase;
                 $totalPayment += $paymentAmount;
@@ -179,16 +188,18 @@ class PayableController extends Controller {
                 $purchase = $payableRow['total_price'];
                 $paymentAmount = $payableRow['amount'];
                 $paymentLeft = $payableRow['remaining'];
+                $agingDays = date_diff(date_create($payableRow['transaction_date']), date_create(date('Y-m-d')));
 
                 $worksheet->setCellValue("A{$counter}", $header->code);
                 $worksheet->setCellValue("B{$counter}", $header->company);
-                $worksheet->setCellValue("C{$counter}", $header->name);
-                $worksheet->setCellValue("D{$counter}", $payableRow['transaction_number']);
-                $worksheet->setCellValue("F{$counter}", $payableRow['registration_number']);
-                $worksheet->setCellValue("G{$counter}", $payableRow['transaction_date']);
-                $worksheet->setCellValue("H{$counter}", $purchase);
-                $worksheet->setCellValue("I{$counter}", $paymentAmount);
-                $worksheet->setCellValue("J{$counter}", $paymentLeft);
+                $worksheet->setCellValue("C{$counter}", $header->coa->name);
+                $worksheet->setCellValue("D{$counter}", $payableRow['transaction_date']);
+                $worksheet->setCellValue("F{$counter}", $agingDays->format("%a days"));
+                $worksheet->setCellValue("G{$counter}", $payableRow['transaction_number']);
+                $worksheet->setCellValue("H{$counter}", $payableRow['registration_number']);
+                $worksheet->setCellValue("L{$counter}", $purchase);
+                $worksheet->setCellValue("M{$counter}", $paymentAmount);
+                $worksheet->setCellValue("N{$counter}", $paymentLeft);
 
                 $totalPurchase += $purchase;
                 $totalPayment += $paymentAmount;
@@ -197,13 +208,13 @@ class PayableController extends Controller {
                 $counter++;
             }
             
-            $worksheet->getStyle("A{$counter}:J{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
-            $worksheet->getStyle("A{$counter}:J{$counter}")->getFont()->setBold(true);
+            $worksheet->getStyle("A{$counter}:N{$counter}")->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+            $worksheet->getStyle("A{$counter}:N{$counter}")->getFont()->setBold(true);
             
-            $worksheet->setCellValue("F{$counter}", 'Total');
-            $worksheet->setCellValue("H{$counter}", $totalPurchase);
-            $worksheet->setCellValue("I{$counter}", $totalPayment);
-            $worksheet->setCellValue("J{$counter}", $totalPayable);
+            $worksheet->setCellValue("K{$counter}", 'Total');
+            $worksheet->setCellValue("L{$counter}", $totalPurchase);
+            $worksheet->setCellValue("M{$counter}", $totalPayment);
+            $worksheet->setCellValue("N{$counter}", $totalPayable);
 
             $counter++;$counter++;
             
