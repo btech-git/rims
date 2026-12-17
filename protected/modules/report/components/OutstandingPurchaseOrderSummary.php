@@ -54,7 +54,7 @@ class OutstandingPurchaseOrderSummary extends CComponent {
         );
         
         $this->dataProvider->criteria->addCondition("substr(t.purchase_order_date, 1, 10) BETWEEN :start_date AND :end_date AND 
-            t.payment_left > 0 AND t.user_id_cancelled IS NULL" . $branchConditionSql . $supplierConditionSql);
+            t.user_id_cancelled IS NULL" . $branchConditionSql . $supplierConditionSql);
         $this->dataProvider->criteria->params[':start_date'] = $startDate;
         $this->dataProvider->criteria->params[':end_date'] = $endDate;
     }
