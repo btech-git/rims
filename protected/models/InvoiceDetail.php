@@ -124,7 +124,9 @@ class InvoiceDetail extends CActiveRecord {
     }
     
     public function getUnitPriceAfterDiscount() {
-        return $this->unit_price - $this->discount;
+        $discount = $this->discount / $this->quantity;
+        
+        return $this->unit_price - $discount;
     }
     
     public function getTotalWithTax() {
