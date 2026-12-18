@@ -6,11 +6,7 @@
 }
 </style>
 
-<div style="font-weight: bold; text-align: center">
-    <div style="font-size: larger"><?php echo Yii::app()->name; ?></div>
-    <div style="font-size: larger">Faktur Belum Lunas Customer</div>
-    <div><?php echo 'Per tanggal: ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
-</div>
+<div class="right"><?php echo ReportHelper::summaryText($receivableIndividualSummary->dataProvider); ?></div>
 
 <br />
 
@@ -50,7 +46,7 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($receivableSummary->dataProvider->data as $customer): ?>
+            <?php foreach ($receivableIndividualSummary->dataProvider->data as $customer): ?>
                 <tr class="items1">
                     <th class="width1-1"><?php echo CHtml::encode(CHtml::value($customer, 'name')); ?></th>
                     <th class="width1-2"><?php echo CHtml::encode(CHtml::value($customer, 'customer_type')); ?></th>
@@ -62,9 +58,9 @@
                             <?php $totalRevenue = '0.00'; ?>
                             <?php $totalPayment = '0.00'; ?>
                             <?php $totalReceivable = '0.00'; ?>
-                            <?php foreach ($receivableReportData[$customer->id] as $receivableReportItem): ?>
+                            <?php foreach ($receivableIndividualReportData[$customer->id] as $receivableReportItem): ?>
                                 <?php $revenue = $receivableReportItem['invoice_amount']; ?>
-                                <?php $paymentAmount = isset($receivablePaymentReportData[$receivableReportItem['id']]) ? $receivablePaymentReportData[$receivableReportItem['id']] : '0.00'; ?>
+                                <?php $paymentAmount = isset($receivableIndividualPaymentReportData[$receivableReportItem['id']]) ? $receivableIndividualPaymentReportData[$receivableReportItem['id']] : '0.00'; ?>
                                 <?php $paymentLeft = $revenue - $paymentAmount; ?>
                                 <tr>
                                     <td class="width2-1">

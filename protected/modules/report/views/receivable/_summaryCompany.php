@@ -1,0 +1,151 @@
+<style> 
+ .table_wrapper{
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+</style>
+
+<div class="right"><?php echo ReportHelper::summaryText($receivableCompanySummary->dataProvider); ?></div>
+
+<br />
+
+<div class="table_wrapper">
+    <table class="responsive">
+        <thead style="position: sticky; top: 0">
+            <tr id="header1">
+                <th>Name</th>
+                <th>Type</th>
+                <th>Akun</th>
+            </tr>
+            <tr id="header2">
+                <td colspan="3">
+                    <table>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jatuh Tempo</th>
+                            <th>Umur (hari)</th>
+                            <th>Faktur #</th>
+                            <th>Plat #</th>
+                            <th>Kendaraan</th>
+                            <th>Parts (Rp)</th>
+                            <th>Jasa (Rp)</th>
+                            <th>DPP Parts</th>
+                            <th>DPP Jasa</th>
+                            <th>Total DPP</th>
+                            <th>Ppn</th>
+                            <th>Pph</th>
+                            <th>DP</th>
+                            <th>OR</th>
+                            <th>Grand Total</th>
+                            <th>Payment</th>
+                            <th>Remaining</th>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($receivableCompanySummary->dataProvider->data as $customer): ?>
+                <tr class="items1">
+                    <th><?php echo CHtml::encode(CHtml::value($customer, 'name')); ?></th>
+                    <th><?php echo CHtml::encode(CHtml::value($customer, 'customer_type')); ?></th>
+                    <th><?php echo CHtml::encode(CHtml::value($customer, 'coa.name')); ?></th>
+                </tr>
+                <tr class="items2">
+                    <td colspan="3">
+                        <table>
+                            <?php $totalRevenue = '0.00'; ?>
+                            <?php $totalPayment = '0.00'; ?>
+                            <?php $totalReceivable = '0.00'; ?>
+                            
+                            <?php foreach ($receivableCompanyReportData[$customer->id] as $receivableReportItem): ?>
+                                <?php $revenue = $receivableReportItem['invoice_amount']; ?>
+                                <?php $paymentAmount = isset($receivableCompanyPaymentReportData[$receivableReportItem['id']]) ? $receivableCompanyPaymentReportData[$receivableReportItem['id']] : '0.00'; ?>
+                                <?php $paymentLeft = $revenue - $paymentAmount; ?>
+                            
+                                <tr>
+                                    <td>
+                                        <?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($receivableReportItem['invoice_date']))); ?>
+                                    </td>
+                                    <td>
+                                        <?php echo CHtml::encode(Yii::app()->dateFormatter->format('d MMM yyyy', strtotime($receivableReportItem['due_date']))); ?>
+                                    </td>
+                                    <td>
+                                        <?php $agingDays = date_diff(date_create($receivableReportItem['due_date']), date_create(date('Y-m-d'))); ?>
+                                        <?php echo CHtml::encode($agingDays->format("%a days")); ?>
+                                    </td>
+                                    <td>
+                                        <?php echo CHtml::link($receivableReportItem['invoice_number'], array(
+                                            '/report/receivable/transactionInfo', 
+                                            'invoiceId' => $receivableReportItem['id'], 
+                                            'endDate' => $endDate,
+                                        ), array('target' => '_blank'));?>
+                                    </td>
+                                    <td><?php echo CHtml::encode($receivableReportItem['plate_number']); ?></td>
+                                    <td>
+                                        <?php echo CHtml::encode($receivableReportItem['car_make']); ?> - 
+                                        <?php echo CHtml::encode($receivableReportItem['car_model']); ?> - 
+                                        <?php echo CHtml::encode($receivableReportItem['car_sub_model']); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['product_price_after_tax'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['service_price_after_tax'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['product_price'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['service_price'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['subtotal'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['ppn_total'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['pph_total'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['downpayment_amount'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0.00', $receivableReportItem['insurance_own_risk_amount'])); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $revenue)); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $paymentAmount)); ?>
+                                    </td>
+                                    <td style="text-align: right">
+                                        <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $paymentLeft)); ?>
+                                    </td>
+                                </tr>
+                                
+                                <?php $totalRevenue += $revenue; ?>
+                                <?php $totalPayment += $paymentAmount; ?>
+                                <?php $totalReceivable += $paymentLeft; ?>
+                            <?php endforeach; ?>
+                            <tr>
+                                <td colspan="15" style="text-align: right; font-weight: bold">TOTAL</td>
+                                <td style="text-align: right; font-weight: bold"> 
+                                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalRevenue)); ?>
+                                </td>
+                                <td style="text-align: right; font-weight: bold"> 
+                                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalPayment)); ?>
+                                </td>
+                                <td style="text-align: right; font-weight: bold"> 
+                                    <?php echo CHtml::encode(Yii::app()->numberFormatter->format('#,##0', $totalReceivable)); ?>
+                                </td>
+                            </tr>     
+                        </table>
+                    </td>
+                </tr>
+            <?php endforeach; ?>   
+        </tbody>
+    </table>
+</div>

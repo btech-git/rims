@@ -2,8 +2,6 @@
 Yii::app()->clientScript->registerScript('report', '
     $(".breadcrumbs").addClass("hide");
     $("#EndDate").val("' . $endDate . '");
-    $("#PageSize").val("' . $receivableSummary->dataProvider->pagination->pageSize . '");
-    $("#CurrentPage").val("' . ($receivableSummary->dataProvider->pagination->getCurrentPage(false) + 1) . '");
     $("#CurrentSort").val("' . $currentSort . '");
 ');
 Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/transaction/report.css');
@@ -59,22 +57,6 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                                             'empty'=>'-- All Branch --',
                                             'disabled' => Yii::app()->user->checkAccess('director') || Yii::app()->user->branch_id == 6 ? '' : 'disabled',
                                         )); ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="medium-6 columns">
-                            <div class="field">
-                                <div class="row collapse">
-                                    <div class="small-4 columns">
-                                        <span class="prefix">Type</span>
-                                    </div>
-                                    <div class="small-8 columns">
-                                        <?php echo CHtml::dropDownlist('CustomerType', $customerType, array(
-                                            'Individual' => 'Retail',
-                                            'Company' => 'PT',
-                                        ), array('empty' => '-- All --')); ?>
                                     </div>
                                 </div>
                             </div>
@@ -142,22 +124,47 @@ Yii::app()->clientScript->registerCssFile(Yii::app()->request->baseUrl . '/css/t
                 </div>
 
                 <hr />
-
-                <div class="right"><?php echo ReportHelper::summaryText($receivableSummary->dataProvider); ?></div>
                 <br />
                 <div class="right"><?php //echo ReportHelper::sortText($receivableSummary->dataProvider->sort, array('Tanggal', 'Customer')); ?></div>
                 <div class="clear"></div>
 
+                <div style="font-weight: bold; text-align: center">
+                    <div style="font-size: larger"><?php echo Yii::app()->name; ?></div>
+                    <div style="font-size: larger">Faktur Belum Lunas Customer</div>
+                    <div><?php echo 'Per tanggal: ' . CHtml::encode(Yii::app()->dateFormatter->format('d MMMM yyyy', strtotime($endDate))); ?></div>
+                </div>
+
                 <br />
-        
+
                 <div class="relative">
-                    <?php $this->renderPartial('_summary', array(
-                        'receivableSummary' => $receivableSummary,
-                        'receivableReportData' => $receivableReportData,
-                        'receivablePaymentReportData' => $receivablePaymentReportData,
-                        'endDate' => $endDate,
-                        'branchId' => $branchId,
-                        'customerId' => $customerId,
+                    <?php $this->widget('zii.widgets.jui.CJuiTabs', array(
+                        'tabs' => array(
+                            'PT' => array(
+                                'content' => $this->renderPartial('_summaryCompany', array(
+                                    'receivableCompanySummary' => $receivableCompanySummary,
+                                    'receivableCompanyReportData' => $receivableCompanyReportData,
+                                    'receivableCompanyPaymentReportData' => $receivableCompanyPaymentReportData,
+                                    'endDate' => $endDate,
+                                    'tabIndex' => 1,
+                                ), true),
+                            ),
+                            'Retail' => array(
+                                'content' => $this->renderPartial('_summaryIndividual', array(
+                                    'receivableIndividualSummary' => $receivableIndividualSummary,
+                                    'receivableIndividualReportData' => $receivableIndividualReportData,
+                                    'receivableIndividualPaymentReportData' => $receivableIndividualPaymentReportData,
+                                    'endDate' => $endDate,
+                                    'tabIndex' => 2,
+                                ), true),
+                            ),
+                        ),
+                        // additional javascript options for the tabs plugin
+                        'options' => array(
+                            'collapsible' => true,
+                            'active' => $tabIndex,
+                        ),
+                        // set id for this widgets
+                        'id' => 'view_tab',
                     )); ?>
                 </div>
                 <div class="clear"></div>
